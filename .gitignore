@@ -1,0 +1,8 @@
+# ビルド成果物（gh-pages ブランチに公開する。main には入れない）
+dist/
+
+# ローカルの設定・OS のファイル
+.claude/
+.DS_Store
+node_modules/
+*.log

@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1e3a8a">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PCIアシスト">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>PCIアシスタント</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="app" id="app" data-build="__PCI_BUILD_ID__">
+
+  <header class="app-header">
+    <div class="app-title">
+      <svg class="app-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="7" width="22" height="10" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 8.5l2.5 7M9.5 8.5l2.5 7M14 8.5l2.5 7M18.5 8.5l-2 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span class="app-name">PCIアシスタント</span>
+      <span class="app-tag">IVUS ステントサイジング</span>
+    </div>
+    <p class="disclaimer" id="disclaimer">計算補助・教育用です。最終判断は術者が行ってください。</p>
+  </header>
+
+  <main class="app-main" id="main">
+
+    <p class="js-required" id="js-required">計算には JavaScript が必要です。この表示が消えないときは、ブラウザ（Safari・Chrome など）で開き直してください。</p>
+
+    <!-- ===================== 入力 ===================== -->
+    <section class="view" id="view-input" data-view="input" aria-labelledby="h-input">
+      <h1 class="view-title" id="h-input">入力</h1>
+      <div class="msg warning" id="storage-warning" hidden><span class="sev">注意</span><span class="body">この端末では入力を保存できません（再読み込みで消えます）。</span></div>
+
+      <div class="card">
+        <h2 class="card-title">症例情報 <span class="opt">任意</span></h2>
+        <div class="row2">
+          <label class="field">
+            <span class="field-label">対象血管</span>
+            <select id="vessel" data-control="vessel"><option value="">未選択</option></select>
+          </label>
+          <label class="field">
+            <span class="field-label">セグメント</span>
+            <select id="segment" data-control="segment"><option value="">未選択</option></select>
+          </label>
+        </div>
+        <p class="hint">氏名・ID などの個人情報は入力しません。</p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">IVUS 計測値</h2>
+        <p class="hint">IVUS 装置に表示された値を入力します。空欄の項目は計算に使いません。PB は面積から計算します。</p>
+
+        <fieldset class="site" data-site="prox">
+          <legend class="site-title">近位参照部</legend>
+          <div class="mgrid">
+            <span class="mg-corner" aria-hidden="true"></span>
+            <span class="mg-col" aria-hidden="true">面積<small>mm²</small></span>
+            <span class="mg-col" aria-hidden="true">最小径<small>mm</small></span>
+            <span class="mg-col" aria-hidden="true">最大径<small>mm</small></span>
+            <span class="mg-row" aria-hidden="true">内腔</span>
+            <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="prox.lumen.area" aria-label="近位参照部 内腔 面積 (mm²)">
+            <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="prox.lumen.min" aria-label="近位参照部 内腔 最小径 (mm)">
+            <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="prox.lumen.max" aria-label="近位参照部 内腔 最大径 (mm)">
+            <span class="mg-row" aria-hidden="true">EEM</span>
+            <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="prox.eem.area" aria-label="近位参照部 EEM 面積 (mm²)">
+            <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="prox.eem.min" aria-label="近位参照部 EEM 最小径 (mm)">
+            <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="prox.eem.max" aria-label="近位参照部 EEM 最大径 (mm)">
+          </div>
+          <div class="msgs" data-msgs-for="prox"></div>
+          <div class="derived" data-derived="prox"></div>
+        </fieldset>
+
+        <fieldset class="site" data-site="mla">
+          <legend class="site-title">MLA 部位</legend>
+          <div class="mgrid">
+            <span class="mg-corner" aria-hidden="true"></span>
+            <span class="mg-col" aria-hidden="true">面積<small>mm²</small></span>
+            <span class="mg-col" aria-hidden="true">最小径<small>mm</small></span>
+            <span class="mg-col" aria-hidden="true">最大径<small>mm</small></span>
+            <span class="mg-row" aria-hidden="true">内腔</span>
+            <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="mla.lumen.area" aria-label="MLA 部位 内腔 面積 (mm²)">
+            <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="mla.lumen.min" aria-label="MLA 部位 内腔 最小径 (mm)">
+            <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="mla.lumen.max" aria-label="MLA 部位 内腔 最大径 (mm)">
+            <span class="mg-row" aria-hidden="true">EEM</span>
+            <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="mla.eem.area" aria-label="MLA 部位 EEM 面積 (mm²)">
+            <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="mla.eem.min" aria-label="MLA 部位 EEM 最小径 (mm)">
+            <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="mla.eem.max" aria-label="MLA 部位 EEM 最大径 (mm)">
+          </div>
+          <div class="msgs" data-msgs-for="mla"></div>
+          <div class="derived" data-derived="mla"></div>
+        </fieldset>
+
+        <fieldset class="site" data-site="dist">
+          <legend class="site-title">遠位参照部</legend>
+          <div class="mgrid">
+            <span class="mg-corner" aria-hidden="true"></span>
+            <span class="mg-col" aria-hidden="true">面積<small>mm²</small></span>
+            <span class="mg-col" aria-hidden="true">最小径<small>mm</small></span>
+            <span class="mg-col" aria-hidden="true">最大径<small>mm</small></span>
+            <span class="mg-row" aria-hidden="true">内腔</span>
+            <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="dist.lumen.area" aria-label="遠位参照部 内腔 面積 (mm²)">
+            <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="dist.lumen.min" aria-label="遠位参照部 内腔 最小径 (mm)">
+            <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="dist.lumen.max" aria-label="遠位参照部 内腔 最大径 (mm)">
+            <span class="mg-row" aria-hidden="true">EEM</span>
+            <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="dist.eem.area" aria-label="遠位参照部 EEM 面積 (mm²)">
+            <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="dist.eem.min" aria-label="遠位参照部 EEM 最小径 (mm)">
+            <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="dist.eem.max" aria-label="遠位参照部 EEM 最大径 (mm)">
+          </div>
+          <div class="msgs" data-msgs-for="dist"></div>
+          <div class="derived" data-derived="dist"></div>
+        </fieldset>
+
+        <details class="help">
+          <summary>計測のヒント</summary>
+          <ul id="help-measure"></ul>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">病変長</h2>
+        <div class="row2">
+          <label class="field">
+            <span class="field-label">病変長 L</span>
+            <span class="with-unit"><input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="lesionLength" aria-label="病変長 (mm)"><span class="unit">mm</span></span>
+          </label>
+          <label class="field">
+            <span class="field-label">MLA 位置 <span class="opt">任意</span></span>
+            <span class="with-unit"><input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" data-field="mlaPosition" aria-label="MLA 位置 (遠位参照部からの距離 mm)"><span class="unit">mm</span></span>
+          </label>
+        </div>
+        <p class="hint">病変長は遠位参照部から近位参照部までの長さ。MLA 位置は遠位参照部からの距離で、図だけに使います（未入力なら病変長の半分の位置に描きます）。</p>
+        <div class="msgs" data-msgs-for="lesion"></div>
+        <details class="help">
+          <summary>長さの測り方</summary>
+          <ul id="help-length"></ul>
+        </details>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-danger-ghost" id="btn-new">新規入力（入力をすべて消去）</button>
+      </div>
+    </section>
+
+    <!-- ===================== 結果 ===================== -->
+    <section class="view" id="view-result" data-view="result" aria-labelledby="h-result" hidden>
+      <h1 class="view-title" id="h-result">結果</h1>
+
+      <div class="card cond">
+        <label class="field">
+          <span class="field-label">ステント製品</span>
+          <select data-control="productId" id="result-product"></select>
+        </label>
+        <div class="field">
+          <span class="field-label" id="rule-label-result">径の決め方</span>
+          <div class="seg" role="radiogroup" aria-labelledby="rule-label-result" data-seg="sizingRule">
+            <button type="button" role="radio" data-value="eem">EEM 基準</button>
+            <button type="button" role="radio" data-value="lumen">内腔基準</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="result-body"></div>
+    </section>
+
+    <!-- ===================== 知識 ===================== -->
+    <section class="view" id="view-knowledge" data-view="knowledge" aria-labelledby="h-knowledge" hidden>
+      <h1 class="view-title" id="h-knowledge">根拠・知識</h1>
+      <p class="draft-notice" data-text="draft">AI 下書き・臨床未監修</p>
+      <div id="knowledge-body"></div>
+    </section>
+
+    <!-- ===================== 設定 ===================== -->
+    <section class="view" id="view-settings" data-view="settings" aria-labelledby="h-settings" hidden>
+      <h1 class="view-title" id="h-settings">設定</h1>
+      <p class="draft-notice" data-text="draft">AI 下書き・臨床未監修</p>
+
+      <div class="card">
+        <h2 class="card-title">ステント製品</h2>
+        <label class="field">
+          <span class="field-label">使う製品</span>
+          <select data-control="productId" id="settings-product"></select>
+        </label>
+        <div id="settings-product-detail"></div>
+        <details class="help">
+          <summary>ほかの製品のサイズ表</summary>
+          <div id="settings-other-products"></div>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">径の決め方</h2>
+        <div class="seg" role="radiogroup" aria-label="径の決め方" data-seg="sizingRule">
+          <button type="button" role="radio" data-value="eem">EEM 基準</button>
+          <button type="button" role="radio" data-value="lumen">内腔基準</button>
+        </div>
+        <p class="hint">EEM 基準: 遠位参照部の平均 EEM 径を、使える径へ切り下げ。内腔基準: 遠位参照部の平均内腔径を、次の径へ切り上げ。</p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">ステント長のマージン（両端の合計）</h2>
+        <label class="field">
+          <span class="field-label">マージン</span>
+          <select data-control="marginMm" id="settings-margin"></select>
+        </label>
+        <p class="hint">必要長 = 病変長 + マージン。両端に足すマージンの数値推奨は見つからなかったため、施設で決める値です（既定 0 mm）。</p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">カスタム製品</h2>
+        <p class="hint">施設の採用品を1つ登録できます。確度は「施設設定」と表示します。</p>
+        <label class="field">
+          <span class="field-label">名前</span>
+          <input type="text" id="custom-name" maxlength="30" autocomplete="off" placeholder="例: 当院 DES">
+        </label>
+        <label class="field">
+          <span class="field-label">径のリスト (mm)</span>
+          <input type="text" id="custom-diameters" inputmode="decimal" autocomplete="off" placeholder="例: 2.5, 2.75, 3.0, 3.5">
+        </label>
+        <label class="field">
+          <span class="field-label">長さのリスト (mm、全径で共通)</span>
+          <input type="text" id="custom-lengths" inputmode="decimal" autocomplete="off" placeholder="例: 12, 15, 18, 23, 28">
+        </label>
+        <div id="custom-limits"></div>
+        <div class="msgs" id="custom-msgs"></div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="custom-save">保存</button>
+          <button type="button" class="btn btn-danger-ghost" id="custom-delete">削除</button>
+        </div>
+      </div>
+
+      <div class="card" id="install-card" hidden>
+        <h2 class="card-title">ホーム画面に追加</h2>
+        <ul class="plain">
+          <li>iPhone: Safari の共有ボタン →「ホーム画面に追加」</li>
+          <li>Android: Chrome のメニュー →「ホーム画面に追加」</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">このアプリについて</h2>
+        <p class="hint" id="about-version"></p>
+        <p class="hint" id="about-storage"></p>
+        <p class="hint">入力値と設定はこの端末の中だけに保存します。外部へは送信しません。</p>
+      </div>
+    </section>
+
+  </main>
+
+  <button type="button" class="proposal-bar" id="proposal-bar">
+    <span class="pbar-label">提案</span>
+    <span class="pbar-value" id="pbar-value">—</span>
+    <span class="pbar-badges" id="pbar-badges"></span>
+    <span class="pbar-go" aria-hidden="true">結果 ›</span>
+  </button>
+
+  <nav class="tabbar" aria-label="画面の切り替え">
+    <a class="tab" href="#input" data-tab="input">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.5 6.5l3 3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>
+      <span>入力</span>
+    </a>
+    <a class="tab" href="#result" data-tab="result">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="2" y="8" width="20" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 9.5l2 5M10.5 9.5l2 5M15 9.5l2 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span>結果</span>
+      <span class="tab-badge" id="tab-badge" hidden></span>
+    </a>
+    <a class="tab" href="#knowledge" data-tab="knowledge">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      <span>知識</span>
+    </a>
+    <a class="tab" href="#settings" data-tab="settings">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span>設定</span>
+    </a>
+  </nav>
+
+</div>
+<script src="js/data.js"></script>
+<script src="js/knowledge.js"></script>
+<script src="js/calc.js"></script>
+<script src="js/diagram.js"></script>
+<script src="js/store.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
