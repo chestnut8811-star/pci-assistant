@@ -6,8 +6,10 @@ IVUS で測った近位参照部・MLA 部位・遠位参照部の内腔と EEM�
 
 ## 使い方
 
+- **公開 URL（GitHub Pages）**: https://chestnut8811-star.github.io/pci-assistant/
+  - スマホの Safari・Chrome で開きます。iPhone は Safari の共有ボタン →「ホーム画面に追加」、Android は Chrome のメニュー →「ホーム画面に追加」で、アプリのように起動できます。一度開けばオフラインでも開けます。
+  - URL を知っていれば誰でも開けます（検索エンジンには載せない設定）。
 - **PC で開く**: `dist/index.html` をダブルクリック。このファイル1つで動きます（通信なし）。
-- **スマホで使う・ホーム画面に追加する**: `dist/` の中身を HTTPS で配信して開きます（GitHub Pages・院内サーバなど）。iPhone は Safari の共有ボタン →「ホーム画面に追加」、Android は Chrome のメニュー →「ホーム画面に追加」。
 - **画面**（下部のタブ）
   - 入力: 症例情報（血管・セグメント）、3部位の内腔・EEM（面積／最小径／最大径）、病変長。下の帯に提案が常に出ます。
   - 結果: 提案ステント（径 × 長さ）と根拠、注意・情報、図、後拡張 NC バルーン径の目安、留置後の拡張目標、計測値と派生値、製品別の候補。
@@ -59,7 +61,20 @@ Node は `/usr/local/bin/node` を使います（npm の依存はありません
 
 ## 公開するとき
 
-- `dist/` の `index.html`・`manifest.webmanifest`・`sw.js`・`icons/` をそのまま同じ階層に置きます。
+- リポジトリ: https://github.com/chestnut8811-star/pci-assistant（ソースは `main`、公開する画面は `gh-pages`）
+- 更新の手順（ソースを直したあと）:
+
+```bash
+git push origin main
+```
+
+```bash
+/usr/local/bin/node scripts/deploy-pages.js
+```
+
+  - `deploy-pages.js` はテスト → ビルド（外部参照ゼロの検査つき）→ `dist/` の中身だけを `gh-pages` に送ります。どれかで失敗すると公開しません。反映まで1〜2分かかります。
+  - 公開リポジトリなので、コミットのメールは GitHub の noreply アドレス（このリポジトリの `git config user.email`）にしてあります。noreply でないとスクリプトは止まります。
+- ほかのサーバに置くときは、`dist/` の `index.html`・`manifest.webmanifest`・`sw.js`・`icons/` をそのまま同じ階層に置きます。
 - Service Worker はネットワーク優先です。更新した版は次に開いたときに反映され、古いキャッシュは自動で消えます。
 - 検索エンジンに載せない設定（`noindex`）が入っています。
 - 製品のサイズ展開・拡張限界は調査時点（2026-12-02）の添付文書・メーカー資料によるもので、販売状況は変わります。施設の採用品は「カスタム製品」で登録できます。
