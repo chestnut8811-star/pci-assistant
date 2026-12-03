@@ -1,4 +1,6 @@
-# 設計書: PCIアシスタント（IVUS ステントサイジング）
+# 設計書: ステント先生（IVUS ステントサイジング）
+
+（2026-12-03 に「PCIアシスタント」から改名。15章）
 
 作成日: 2026-12-02 ／ **AI 下書き・臨床未監修**
 
@@ -28,7 +30,8 @@
 ## 2. ディレクトリ構成とビルド
 
 ```
-PCIアシスタント/
+ステント先生/
+├── assets/icon-source.png        アプリアイコンの元画像（利用者の画像。2026-12-03 追加）
 ├── docs/                         要件・臨床仕様・設計（この文書）・調査資料
 ├── src/
 │   ├── index.html                画面の骨組み。<link href="css/app.css"> と <script src="js/*.js"> を持つ（開発中はこのまま file:// で開ける）
@@ -45,7 +48,7 @@ PCIアシスタント/
 │       └── sw.js                 最後のタスクで追加
 ├── scripts/
 │   ├── build.js                  ビルド＋外部参照の検査
-│   ├── make-icons.js             PNG アイコンを Node 標準（zlib）だけで生成
+│   ├── make-icons.js             PNG アイコンを元画像から Node 標準（zlib）だけで作る
 │   └── serve.js                  dist を localhost で配信する確認用サーバ（Node 標準の http）
 ├── tests/
 │   ├── data.test.js  knowledge.test.js  calc.test.js  diagram.test.js
@@ -432,7 +435,7 @@ SourceInfo = { label: string, refs: string[], confidence: '高' | '中' | '低' 
 
 ```
 ┌──────────────────────────────┐
-│ PCIアシスタント                 │ ← ヘッダ（全画面で常に表示）
+│ ステント先生                    │ ← ヘッダ（全画面で常に表示）
 │ 計算補助・教育用です。最終判断…   │    免責を1行で常時表示
 ├──────────────────────────────┤
 │                              │
@@ -456,7 +459,7 @@ SourceInfo = { label: string, refs: string[], confidence: '高' | '中' | '低' 
 - ライト表示のみ（`<meta name="color-scheme" content="light">`）。文字と背景のコントラスト比 4.5:1 以上。
 - 重大度は色だけで分けない: 「エラー」「注意」「情報」の文字ラベルと記号を必ず付ける。
 - 数値欄は `<input type="text" inputmode="decimal" autocomplete="off" data-field="<fieldKey>">`（`type="number"` は全角・カンマを受け取れないので使わない）。20 個の数値欄は `src/index.html` に静的に書く（JS で作り直さない。フォーカスが飛ばず、テストで数えられる）。
-- `<html lang="ja">`、`<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`、`<title>PCIアシスタント</title>`。
+- `<html lang="ja">`、`<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`、`<title>ステント先生</title>`。
 
 ### 6.2 入力画面（`#input`）
 
@@ -852,3 +855,24 @@ DOM がないので、文字列と正規表現、および簡単なタグの対�
 - 情報 I4: 照合値が近位参照部の径そのもののときは「近位参照部の{境界}径 …」の文言にする（NC 目安と書かない）。NC カードと製品別の説明文も同じ書き分け。
 - 注意 W12: 径を提案できたときだけ出す。
 - 保存の失敗: 下書きと設定の失敗を別々に覚え、どちらかが失敗中なら警告を出す。失敗した下書きは次の機会に保存し直す。
+
+## 14. 入力画面の図（2026-12-03）
+
+利用者から受け取った別の試作アプリを参考に、入力画面に血管の図を入れた。設計・採否の理由・決めたことは `docs/design-input-diagram.md`、臨床面の決まりは臨床仕様 10.1、見本は `docs/mockups/input-diagram.html`。計算の規則は変えていない。
+
+| 区分 | 変更 |
+|---|---|
+| 計算（calc.js） | `result.diagram.sites[部位]` に `lumenShape`・`eemShape`（境界ごとの面積・最小径・最大径。解析できた欄だけ、矛盾があっても入力のまま）と `inputError`（E1・E2・E3・W11、E4 の欄がある部位）を追加。`result.diagram.lesionLengthError` を追加 |
+| 図（diagram.js 1.1.0） | `renderInputSection`（部位ごとの断面図）、`renderSiteMap`（見取り図）、`siteMapLayout`（番号のボタンの位置）、`renderGuide`（図の見方）を追加。結果タブの `renderLongitudinal`・`renderCrossSection` の出力は変えていない |
+| 画面（index.html・app.css・ui.js） | 「病変の位置と長さ」カード（見取り図・番号のボタン・病変長・MLA 位置）を症例情報の下へ。「図の見方」を追加。部位カードに番号・役割のタグ・断面図を足し、派生値を図の右へ。入力中の欄を図に紫で示し「入力中: …」を出す。キーボードが出ているときは部位のカード全体が見える位置へ動かす（visualViewport） |
+| 独立レビュー後 | はみ出しの注記（`inputSectionNote`）、カテーテルの目印を内腔の中心から外す、ステントの円を EEM の中心に、見取り図の ② を「MLA」・参照部から 50 以上・値のない部位は灰色・病変長の「入力を確認」、E4 の部位も「入力を確認」、`lesionLengthError` を追加。詳細は `docs/design-input-diagram.md` 10章 |
+
+## 15. アプリ名とアイコン（2026-12-03）
+
+- アプリ名を「PCIアシスタント」から「ステント先生」に変えた（manifest の `name`・`short_name`、`<title>`、`apple-mobile-web-app-title`、ヘッダ）。保存のキー（`pciAssistant.v1.*`）、Service Worker のキャッシュ名（`pci-assistant-`）、GitHub のリポジトリ名と公開 URL は変えていない（変えると保存した入力やホーム画面のアプリが引き継がれないため）。
+- アイコンは利用者が用意した画像に替えた。元画像は `assets/icon-source.png`（1254×1254、8 ビット RGB。受け取った WebP を PNG にし、色の情報とメタデータのチャンクを除いた）。
+- `scripts/make-icons.js` は元画像から4つの PNG を作る（Node 標準だけ。同じ入力なら同じ出力）。
+  1. 角丸の外の黒い縁と角を消す。縁の幅と角丸の半径は画像から見つけ、にじみを避けて内側へ寄せた角丸の四角の外の画素を、その形の上のいちばん近い点の色で塗る（背景のグラデーションを外へ延ばす）。iOS・Android がそれぞれの形で角を切るので、全面を塗った正方形にする。
+  2. 面積平均で 192・512・180 px に縮める。
+  3. maskable 版（512 px）は、絵と文字の最も遠い点（中心から幅の 53.1%）が安全領域（半径 40%）に収まるよう 0.72 倍に縮め、まわりは背景を延ばす。
+  4. PNG は行ごとにフィルタを選んで圧縮する（4枚で約 350 KB）。

@@ -1199,23 +1199,70 @@ test('result.diagram は設計書 7.3 の形（DiagramModel）', () => {
   const r = run(FULL_INPUT, XIENCE);
   assert.deepEqual(r.diagram, {
     sites: {
-      prox: { lumenD: 3.4, eemD: 4.1, lumenArea: 9, eemArea: 13.2, pb: 31.8, invalid: false },
-      mla: { lumenD: 1.6, eemD: 3.6, lumenArea: 2, eemArea: 10.2, pb: 80.4, invalid: false },
-      dist: { lumenD: 2.7, eemD: 3.2, lumenArea: 5.7, eemArea: 8, pb: 28.8, invalid: false }
+      prox: {
+        lumenD: 3.4, eemD: 4.1, lumenArea: 9, eemArea: 13.2, pb: 31.8, invalid: false,
+        lumenShape: { area: 9, min: 3.3, max: 3.5 }, eemShape: { area: 13.2, min: 4, max: 4.2 }, inputError: false
+      },
+      mla: {
+        lumenD: 1.6, eemD: 3.6, lumenArea: 2, eemArea: 10.2, pb: 80.4, invalid: false,
+        lumenShape: { area: 2, min: 1.5, max: 1.7 }, eemShape: { area: 10.2, min: 3.5, max: 3.7 }, inputError: false
+      },
+      dist: {
+        lumenD: 2.7, eemD: 3.2, lumenArea: 5.7, eemArea: 8, pb: 28.8, invalid: false,
+        lumenShape: { area: 5.7, min: 2.6, max: 2.8 }, eemShape: { area: 8, min: 3.1, max: 3.3 }, inputError: false
+      }
     },
     lesionLengthMm: 18,
+    lesionLengthError: false,
     mlaRatio: (18 - 6) / 18,
     stent: { diameterMm: 3, lengthMm: 18, label: '3.00 × 18 mm' }
   });
   assert.equal(r.diagram.stent.label, r.proposal.headline);
   // 何も入力していないとき
   const empty = run({});
-  const blank = { lumenD: null, eemD: null, lumenArea: null, eemArea: null, pb: null, invalid: false };
-  assert.deepEqual(empty.diagram, { sites: { prox: blank, mla: blank, dist: blank }, lesionLengthMm: null, mlaRatio: null, stent: null });
+  const none = { area: null, min: null, max: null };
+  const blank = {
+    lumenD: null, eemD: null, lumenArea: null, eemArea: null, pb: null, invalid: false,
+    lumenShape: none, eemShape: none, inputError: false
+  };
+  assert.deepEqual(empty.diagram, { sites: { prox: blank, mla: blank, dist: blank }, lesionLengthMm: null, lesionLengthError: false, mlaRatio: null, stent: null });
   // MLA 位置がなければ mlaRatio は null（図が病変長の半分の位置に描く）
   assert.equal(run({ lesionLength: '18' }).diagram.mlaRatio, null);
   assert.equal(run({ mlaPosition: '6' }).diagram.mlaRatio, null);
   assert.equal(run({ lesionLength: '20', mlaPosition: '5' }).diagram.mlaRatio, 0.75);
+});
+
+test('result.diagram の入力値（lumenShape・eemShape）と入力エラーの目印（inputError）', () => {
+  // 矛盾があっても、図には入力のまま渡す（計算に使う値は今までどおり捨てる）
+  const e3 = run({ 'mla.lumen.min': '1.90', 'mla.lumen.max': '1.40', 'mla.eem.min': '3.5', 'mla.eem.max': '3.7' });
+  assert.deepEqual(e3.diagram.sites.mla.lumenShape, { area: null, min: 1.9, max: 1.4 });
+  assert.equal(e3.diagram.sites.mla.inputError, true);
+  assert.equal(e3.diagram.sites.mla.lumenD, null);
+  assert.equal(e3.diagram.sites.prox.inputError, false);
+  const e1 = run({ 'dist.lumen.area': '9', 'dist.eem.area': '8' });
+  assert.deepEqual(e1.diagram.sites.dist.lumenShape, { area: 9, min: null, max: null });
+  assert.deepEqual(e1.diagram.sites.dist.eemShape, { area: 8, min: null, max: null });
+  assert.equal(e1.diagram.sites.dist.inputError, true);
+  assert.equal(e1.diagram.sites.dist.lumenArea, null);
+  const e2 = run({ 'prox.lumen.min': '4.0', 'prox.lumen.max': '4.2', 'prox.eem.min': '3.5', 'prox.eem.max': '3.7' });
+  assert.equal(e2.diagram.sites.prox.inputError, true);
+  assert.deepEqual(e2.diagram.sites.prox.lumenShape, { area: null, min: 4, max: 4.2 });
+  // W11（面積からの換算を含む比較）も「入力を確認」で描く
+  const w11 = run({ 'dist.lumen.area': '9.0', 'dist.eem.min': '3.0', 'dist.eem.max': '3.2' });
+  assert.ok(has(w11, 'W11'));
+  assert.equal(w11.diagram.sites.dist.inputError, true);
+  // 数値でない欄・0 以下の欄（E4）は図に渡さず、その部位は「入力を確認」にする（計算もその境界を使わない）
+  const e4 = run({ 'mla.eem.min': 'x', 'mla.eem.max': '3.7', 'mla.lumen.area': '-1' });
+  assert.deepEqual(e4.diagram.sites.mla.eemShape, { area: null, min: null, max: 3.7 });
+  assert.deepEqual(e4.diagram.sites.mla.lumenShape, { area: null, min: null, max: null });
+  assert.equal(e4.diagram.sites.mla.inputError, true);
+  assert.equal(e4.diagram.sites.prox.inputError, false);
+  assert.equal(run({ 'prox.lumen.min': '0' }).diagram.sites.prox.inputError, true);
+  // 病変長が数値でない → 見取り図に「入力を確認」
+  assert.equal(run({ lesionLength: 'abc' }).diagram.lesionLengthError, true);
+  assert.equal(run({ lesionLength: '0' }).diagram.lesionLengthError, true);
+  assert.equal(run({ lesionLength: '18' }).diagram.lesionLengthError, false);
+  assert.equal(run({}).diagram.lesionLengthError, false);
 });
 
 test('何も入力していないときの結果', () => {

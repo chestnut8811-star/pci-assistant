@@ -237,7 +237,7 @@
   // 戻り値の b.<境界>: areaState・dState は 'ok'（使える）/ 'empty'（空欄）/ 'error'（エラーで使えない）
   function evalSite(siteKey, F, messages) {
     var siteLabel = data.SITE_LABELS[siteKey];
-    var site = { key: siteKey, e1: false, e2: false, b: {}, pmH: null, pbT: null };
+    var site = { key: siteKey, e1: false, e2: false, e3: false, w11: false, b: {}, pmH: null, pbT: null };
 
     BOUNDARIES.forEach(function (bk, bIndex) {
       var base = siteKey + '.' + bk;
@@ -260,6 +260,7 @@
           b.cause = 'E3:' + base;
           b.minH = null;
           b.maxH = null;
+          site.e3 = true;
           messages.add('E3', b.cause, {
             site: siteKey, field: base + '.min', order: bIndex,
             values: { site: siteLabel, boundary: data.BOUNDARY_LABELS[bk] }
@@ -330,6 +331,7 @@
     // W11: 内腔の平均径 > EEM の平均径で、どちらかが面積から換算した値（E2 に当たらないとき。6章）
     if (!site.e2 && lumen.dState === 'ok' && eem.dState === 'ok' && lumen.dH > eem.dH &&
         (lumen.method === 'area' || eem.method === 'area')) {
+      site.w11 = true;
       messages.add('W11', 'W11:' + siteKey, { site: siteKey, values: { site: siteLabel } });
     }
 
@@ -792,6 +794,23 @@
     // ---- 結果の組み立て ----------------------------------------------------
     var sitesResult = {};
     var diagramSites = {};
+    // 入力画面の断面図に使う、境界ごとの入力値（解析できた欄だけ。矛盾があっても入力のまま渡す）
+    var shapeOf = function (base) {
+      var value = function (item) {
+        var f = F[base + '.' + item];
+        return f && f.status === 'ok' ? fromH(f.h) : null;
+      };
+      return { area: value('area'), min: value('min'), max: value('max') };
+    };
+    // E4（0 以下・数値でない）の欄がある部位。計算はその境界を使わないので、図も「入力を確認」にする
+    var hasFieldError = function (siteKey) {
+      return BOUNDARIES.some(function (bk) {
+        return ['area', 'min', 'max'].some(function (item) {
+          var f = F[siteKey + '.' + bk + '.' + item];
+          return !!f && f.status === 'error';
+        });
+      });
+    };
     SITES.forEach(function (s) {
       var site = S[s];
       var invalid = site.e1 || site.e2;
@@ -803,7 +822,10 @@
       diagramSites[s] = {
         lumenD: fromH(site.b.lumen.dH), eemD: fromH(site.b.eem.dH),
         lumenArea: fromH(site.b.lumen.areaH), eemArea: fromH(site.b.eem.areaH),
-        pb: fromT(site.pbT), invalid: invalid
+        pb: fromT(site.pbT), invalid: invalid,
+        lumenShape: shapeOf(s + '.lumen'), eemShape: shapeOf(s + '.eem'),
+        // 入力画面の断面図を「入力を確認」で描く（E1・E2・E3・W11、E4 の欄がある部位）
+        inputError: site.e1 || site.e2 || site.e3 || site.w11 || hasFieldError(s)
       };
     });
 
@@ -874,6 +896,7 @@
       diagram: {
         sites: diagramSites,
         lesionLengthMm: fromH(lesionH),
+        lesionLengthError: F.lesionLength.status === 'error',   // 見取り図に「病変長 入力を確認」と出す
         mlaRatio: mlaRatio,
         stent: stent
       }

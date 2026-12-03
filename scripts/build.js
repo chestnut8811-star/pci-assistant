@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * PCIアシスタントのビルド（設計書 2.2）と、外部参照ゼロの検査（設計書 2.3）。
+ * ステント先生のビルド（設計書 2.2）と、外部参照ゼロの検査（設計書 2.3）。
  *
  *   /usr/local/bin/node scripts/build.js                 src → dist
  *   /usr/local/bin/node scripts/build.js --src A --out B  フォルダを指定（テスト用）

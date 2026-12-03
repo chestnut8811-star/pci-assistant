@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>入力画面の図（設計案のモックアップ）</title>
+<!-- 設計案 docs/design-input-diagram.md の見本。アプリ本体の CSS を読み、足す部品だけをここに書く。数値は表示例。 -->
+<link rel="stylesheet" href="../../src/css/app.css">
+<style>
+  /* モックアップ用: 画面全体を1枚に描く（実アプリは画面の中だけがスクロールする） */
+  body { background: #d9dee6; }
+  .frame { width: 390px; margin: 0 auto; }
+  .frame .app { height: auto; }
+  .frame .app-main { overflow: visible; }
+
+  /* ---- ここから新しい部品 ---- */
+  .site-title { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .site-no { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 13px; font-weight: 800; }
+  .site-tag { font-size: 11.5px; font-weight: 700; color: var(--ink-2); background: var(--line-2); border-radius: 999px; padding: 2px 8px; }
+  .site-tag.key { color: #fff; background: var(--accent); }
+  .site-visual { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: center; margin: 4px 0 10px; }
+  .sv-fig svg { width: 112px; height: 112px; display: block; background: #fff; border: 1px solid var(--line-2); border-radius: 10px; }
+  .sv-side { font-size: 13px; line-height: 1.55; color: var(--ink-2); }
+  .sv-side .k { color: var(--muted); }
+  .sv-side .v { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .sv-focus { margin-top: 6px; font-size: 12.5px; line-height: 1.4; color: #5b21b6; background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 8px; padding: 4px 8px; }
+  .sv-focus b { color: #5b21b6; }
+  input.num.is-focus { outline: 3px solid rgba(124, 58, 237, 0.25); border-color: #7c3aed; }
+
+  .map svg { width: 100%; height: auto; display: block; }
+  .map-cap { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+
+  .guide-body { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; align-items: center; margin-top: 8px; }
+  .guide-body svg { width: 150px; height: 130px; display: block; }
+  .guide-list { list-style: none; margin: 0; padding: 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-2); }
+  .guide-list li { display: flex; gap: 6px; align-items: flex-start; margin: 3px 0; }
+  .gk { flex: none; width: 22px; height: 12px; margin-top: 3px; border-radius: 3px; }
+  .gk.eem { border: 2.5px solid #111827; }
+  .gk.lumen { border: 1.5px solid #b91c1c; background: #fdecec; }
+  .gk.plaque { background: repeating-linear-gradient(45deg, #f3d9a4 0 3px, #92400e 3px 4px); }
+  .gk.axis { height: 0; border-top: 2.5px solid #7c3aed; margin-top: 8px; }
+  .gk.stent { height: 2px; margin-top: 8px; background: repeating-linear-gradient(90deg, #1d4ed8 0 5px, transparent 5px 8px); }
+
+  /* モックアップの下に付ける「図の状態」の一覧（アプリの画面ではない） */
+  .states { width: 390px; margin: 18px auto 30px; background: #fff; border-radius: 14px; padding: 14px 14px 10px; font-family: var(--font); color: var(--ink); }
+  .states h2 { font-size: 15px; margin: 0 0 4px; }
+  .states p { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+  .states-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 8px; }
+  .states-grid figure { margin: 0; text-align: center; font-size: 11.5px; line-height: 1.35; color: var(--ink-2); }
+  .states-grid svg { width: 100px; height: 100px; display: block; margin: 0 auto 4px; border: 1px solid var(--line-2); border-radius: 10px; background: #fff; }
+</style>
+</head>
+<body>
+<div class="frame">
+<div class="app">
+
+  <header class="app-header">
+    <div class="app-title">
+      <svg class="app-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="7" width="22" height="10" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 8.5l2.5 7M9.5 8.5l2.5 7M14 8.5l2.5 7M18.5 8.5l-2 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <span class="app-name">ステント先生</span>
+      <span class="app-tag">IVUS ステントサイジング</span>
+    </div>
+    <p class="disclaimer">計算補助・教育用です。最終判断は術者が行ってください。</p>
+  </header>
+
+  <main class="app-main">
+    <section class="view">
+      <h1 class="view-title">入力</h1>
+
+      <div class="card">
+        <h2 class="card-title">症例情報 <span class="opt">任意</span></h2>
+        <div class="row2">
+          <label class="field"><span class="field-label">対象血管</span><select><option>LAD</option></select></label>
+          <label class="field"><span class="field-label">セグメント</span><select><option>#6</option></select></label>
+        </div>
+      </div>
+
+      <!-- 新: 見取り図と病変長（今は IVUS 計測値の下にある「病変長」カードを上へ移す） -->
+      <div class="card">
+        <h2 class="card-title">病変の位置と長さ</h2>
+        <div class="map" id="fig-map"></div>
+        <p class="map-cap">模式図（縦横の縮尺は実寸と異なる）。番号を押すと、その部位の入力へ移ります。</p>
+        <div class="row2" style="margin-top:10px">
+          <label class="field">
+            <span class="field-label">病変長 L</span>
+            <span class="with-unit"><input class="num" type="text" value="18.1" readonly><span class="unit">mm</span></span>
+          </label>
+          <label class="field">
+            <span class="field-label">MLA 位置 <span class="opt">任意</span></span>
+            <span class="with-unit"><input class="num" type="text" value="" readonly><span class="unit">mm</span></span>
+          </label>
+        </div>
+        <p class="hint">病変長は遠位参照部から近位参照部までの長さ。MLA 位置は遠位参照部からの距離で、図だけに使います。</p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">IVUS 計測値</h2>
+        <p class="hint">IVUS 装置に表示された値を入力します。空欄の項目は計算に使いません。PB は面積から計算します。</p>
+
+        <!-- 新: 図の見方（固定の図解。症例の値ではない） -->
+        <details class="help" open>
+          <summary>図の見方</summary>
+          <div class="guide-body">
+            <div id="fig-guide"></div>
+            <ul class="guide-list">
+              <li><span class="gk eem"></span><span>EEM（外弾性板）の境界</span></li>
+              <li><span class="gk lumen"></span><span>内腔の境界</span></li>
+              <li><span class="gk plaque"></span><span>プラーク＋中膜（EEM と内腔の間）</span></li>
+              <li><span class="gk axis"></span><span>最小径・最大径: 中心を通る最短・最長の径</span></li>
+              <li><span class="gk stent"></span><span>提案ステント径</span></li>
+            </ul>
+          </div>
+          <p class="hint">面積は境界で囲まれた範囲。入力欄を選ぶと、図のその部分が紫色になります。</p>
+        </details>
+
+        <fieldset class="site">
+          <legend class="site-title"><span class="site-no">1</span>近位参照部<span class="site-tag">近位の後拡張の目安</span></legend>
+          <div class="site-visual">
+            <div class="sv-fig" id="fig-prox"></div>
+            <div class="sv-side">
+              <div><span class="k">内腔径</span> <span class="v">3.25 mm</span></div>
+              <div><span class="k">EEM径</span> <span class="v">4.00 mm</span></div>
+              <div><span class="k">PB</span> <span class="v">33.3%</span></div>
+              <div><span class="k">プラーク＋中膜</span> <span class="v">4.20 mm²</span></div>
+            </div>
+          </div>
+          <div class="mgrid">
+            <span class="mg-corner"></span>
+            <span class="mg-col">面積<small>mm²</small></span><span class="mg-col">最小径<small>mm</small></span><span class="mg-col">最大径<small>mm</small></span>
+            <span class="mg-row">内腔</span>
+            <input class="num" type="text" value="8.4" readonly><input class="num" type="text" value="3.1" readonly><input class="num" type="text" value="3.4" readonly>
+            <span class="mg-row">EEM</span>
+            <input class="num" type="text" value="12.6" readonly><input class="num" type="text" value="3.9" readonly><input class="num" type="text" value="4.1" readonly>
+          </div>
+        </fieldset>
+
+        <fieldset class="site">
+          <legend class="site-title"><span class="site-no">2</span>MLA 部位<span class="site-tag">狭窄の評価</span></legend>
+          <div class="site-visual">
+            <div class="sv-fig" id="fig-mla"></div>
+            <div class="sv-side">
+              <div><span class="k">内腔径</span> <span class="v">1.65 mm</span></div>
+              <div><span class="k">EEM径</span> <span class="v">3.75 mm</span></div>
+              <div><span class="k">PB</span> <span class="v">80.9%</span></div>
+              <div class="sv-focus">入力中: <b>内腔の最小径</b><br>図の紫の線</div>
+            </div>
+          </div>
+          <div class="mgrid">
+            <span class="mg-corner"></span>
+            <span class="mg-col">面積<small>mm²</small></span><span class="mg-col">最小径<small>mm</small></span><span class="mg-col">最大径<small>mm</small></span>
+            <span class="mg-row">内腔</span>
+            <input class="num" type="text" value="2.1" readonly><input class="num is-focus" type="text" value="1.4" readonly><input class="num" type="text" value="1.9" readonly>
+            <span class="mg-row">EEM</span>
+            <input class="num" type="text" value="11.0" readonly><input class="num" type="text" value="3.6" readonly><input class="num" type="text" value="3.9" readonly>
+          </div>
+        </fieldset>
+
+        <fieldset class="site">
+          <legend class="site-title"><span class="site-no">3</span>遠位参照部<span class="site-tag key">★ ステント径の基準</span></legend>
+          <div class="site-visual">
+            <div class="sv-fig" id="fig-dist"></div>
+            <div class="sv-side">
+              <div><span class="k">内腔径</span> <span class="v">2.80 mm</span></div>
+              <div><span class="k">EEM径</span> <span class="v">3.40 mm</span></div>
+              <div><span class="k">PB</span> <span class="v">31.9%</span></div>
+              <div><span class="k">プラーク＋中膜</span> <span class="v">2.90 mm²</span></div>
+            </div>
+          </div>
+          <div class="mgrid">
+            <span class="mg-corner"></span>
+            <span class="mg-col">面積<small>mm²</small></span><span class="mg-col">最小径<small>mm</small></span><span class="mg-col">最大径<small>mm</small></span>
+            <span class="mg-row">内腔</span>
+            <input class="num" type="text" value="6.2" readonly><input class="num" type="text" value="2.7" readonly><input class="num" type="text" value="2.9" readonly>
+            <span class="mg-row">EEM</span>
+            <input class="num" type="text" value="9.1" readonly><input class="num" type="text" value="3.3" readonly><input class="num" type="text" value="3.5" readonly>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-danger-ghost">新規入力（入力をすべて消去）</button>
+      </div>
+    </section>
+  </main>
+
+  <button type="button" class="proposal-bar">
+    <span class="pbar-label">提案</span>
+    <span class="pbar-value">3.00 mm × 必要長 18.1 mm 以上</span>
+    <span class="pbar-badges"></span>
+    <span class="pbar-go" aria-hidden="true">結果 ›</span>
+  </button>
+  <nav class="tabbar" aria-label="画面の切り替え">
+    <a class="tab" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.5 6.5l3 3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span>入力</span></a>
+    <a class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="8" width="20" height="8" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 9.5l2 5M10.5 9.5l2 5M15 9.5l2 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>結果</span></a>
+    <a class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span>知識</span></a>
+    <a class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>設定</span></a>
+  </nav>
+</div>
+</div>
+
+<section class="states">
+  <h2>断面図の状態（設計メモ）</h2>
+  <p>遠位参照部の値で描いた例。アプリの画面ではなく、状態ごとの描き分けの見本。</p>
+  <div class="states-grid" id="states"></div>
+</section>
+
+<script>
+(function () {
+  'use strict';
+  var MAXD = 4.1;           // 3部位で最大の径（mm）。3枚の断面図をこの共通の縮尺で描く
+  var STENT = 3.00;         // 提案ステント径（表示例）
+  var ROT = -18;            // 楕円の傾き（見た目だけ）
+  var FOCUS = '#7c3aed';    // 入力中の項目の色
+  var uid = 0;
+
+  var SITES = {
+    prox: { lumen: { area: 8.4, min: 3.1, max: 3.4 }, eem: { area: 12.6, min: 3.9, max: 4.1 }, off: [0, 0] },
+    mla:  { lumen: { area: 2.1, min: 1.4, max: 1.9 }, eem: { area: 11.0, min: 3.6, max: 3.9 }, off: [7, -5] },
+    dist: { lumen: { area: 6.2, min: 2.7, max: 2.9 }, eem: { area: 9.1, min: 3.3, max: 3.5 }, off: [0, 0] }
+  };
+
+  function f(n) { return (Math.round(n * 100) / 100).toFixed(2); }
+
+  function hatch(id) {
+    return '<defs><pattern id="' + id + '" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">' +
+      '<rect width="6" height="6" fill="#f3d9a4"/><line x1="3" y1="0" x2="3" y2="6" stroke="#92400e" stroke-width="1"/></pattern></defs>';
+  }
+
+  // 最小径・最大径の両方 → 楕円、片方だけ → その径の円、面積だけ → 等価円（臨床仕様 2.2 と同じ優先順位）
+  function shape(b) {
+    if (!b) return null;
+    if (b.min && b.max) return { rx: b.max / 2, ry: b.min / 2 };
+    if (b.min || b.max) { var d = b.min || b.max; return { rx: d / 2, ry: d / 2 }; }
+    if (b.area) { var r = Math.sqrt(b.area / Math.PI); return { rx: r, ry: r }; }
+    return null;
+  }
+
+  function ellipse(cx, cy, s, k, attrs) {
+    return '<ellipse cx="' + f(cx) + '" cy="' + f(cy) + '" rx="' + f(s.rx * k) + '" ry="' + f(s.ry * k) +
+      '" transform="rotate(' + ROT + ' ' + f(cx) + ' ' + f(cy) + ')" ' + attrs + '/>';
+  }
+
+  // 最小径（短軸）・最大径（長軸）の線。両端に短い直交線
+  function axis(cx, cy, s, k, which) {
+    var a = ROT * Math.PI / 180;
+    var dir = which === 'max' ? [Math.cos(a), Math.sin(a)] : [-Math.sin(a), Math.cos(a)];
+    var half = (which === 'max' ? s.rx : s.ry) * k;
+    var x1 = cx - dir[0] * half, y1 = cy - dir[1] * half, x2 = cx + dir[0] * half, y2 = cy + dir[1] * half;
+    var p = [-dir[1] * 4, dir[0] * 4];
+    var st = ' stroke="' + FOCUS + '" stroke-width="2.4" stroke-linecap="round"';
+    return '<line x1="' + f(x1) + '" y1="' + f(y1) + '" x2="' + f(x2) + '" y2="' + f(y2) + '"' + st + '/>' +
+      '<line x1="' + f(x1 - p[0]) + '" y1="' + f(y1 - p[1]) + '" x2="' + f(x1 + p[0]) + '" y2="' + f(y1 + p[1]) + '"' + st + '/>' +
+      '<line x1="' + f(x2 - p[0]) + '" y1="' + f(y2 - p[1]) + '" x2="' + f(x2 + p[0]) + '" y2="' + f(y2 + p[1]) + '"' + st + '/>';
+  }
+
+  // 断面図。focus は 'lumen.area' / 'lumen.min' / 'lumen.max' / 'eem.area' / 'eem.min' / 'eem.max'
+  function cross(site, size, focus, opts) {
+    opts = opts || {};
+    uid += 1;
+    var pid = 'pq' + uid;
+    var c = size / 2;
+    var k = (size / 2 - 5) / (MAXD / 2);
+    var e = shape(site.eem), l = shape(site.lumen);
+    var sc = size / 112;
+    var lcx = c + (site.off ? site.off[0] * sc : 0), lcy = c + (site.off ? site.off[1] * sc : 0);
+    var svg = '<svg viewBox="0 0 ' + size + ' ' + size + '" role="img" aria-label="断面の模式図">' + hatch(pid);
+    if (!e && !l) return svg + '<text x="' + f(c) + '" y="' + f(c + 4) + '" text-anchor="middle" font-size="12" fill="#5b6472">未入力</text></svg>';
+    if (opts.error) {
+      return svg + ellipse(c, c, e, k, 'fill="none" stroke="#b91c1c" stroke-width="2" stroke-dasharray="4 3"') +
+        ellipse(lcx, lcy, l, k, 'fill="#fef2f2" fill-opacity="0.7" stroke="#b91c1c" stroke-width="1.5" stroke-dasharray="4 3"') +
+        '<rect x="' + f(c - 34) + '" y="' + f(c - 9) + '" width="68" height="18" rx="4" fill="#fff" stroke="#fca5a5"/>' +
+        '<text x="' + f(c) + '" y="' + f(c + 4) + '" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">入力を確認</text></svg>';
+    }
+    var eemFocus = focus && focus.indexOf('eem.') === 0;
+    var lumFocus = focus && focus.indexOf('lumen.') === 0;
+    if (e) {
+      svg += ellipse(c, c, e, k, 'fill="' + (l ? 'url(#' + pid + ')' : '#ffffff') + '" stroke="' + (eemFocus ? FOCUS : '#111827') + '" stroke-width="' + (eemFocus ? 3 : 2) + '"');
+      if (focus === 'eem.area') svg += ellipse(c, c, e, k, 'fill="' + FOCUS + '" fill-opacity="0.16" stroke="none"');
+    }
+    if (l) {
+      svg += ellipse(lcx, lcy, l, k, 'fill="' + (focus === 'lumen.area' ? '#ddd6fe' : '#fdecec') + '" stroke="' + (lumFocus ? FOCUS : '#b91c1c') + '" stroke-width="' + (lumFocus ? 2.5 : 1.5) + '"');
+    }
+    if (opts.stent) svg += '<circle cx="' + f(lcx) + '" cy="' + f(lcy) + '" r="' + f(STENT / 2 * k) + '" fill="none" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="5 3"/>';
+    if (l) svg += '<circle cx="' + f(lcx) + '" cy="' + f(lcy) + '" r="' + f(3.5 * sc) + '" fill="#9ca3af" stroke="#4b5563" stroke-width="1"/>';
+    if (focus && /\.(min|max)$/.test(focus)) {
+      var part = focus.split('.');
+      var s = part[0] === 'eem' ? e : l;
+      if (s) svg += part[0] === 'eem' ? axis(c, c, s, k, part[1]) : axis(lcx, lcy, s, k, part[1]);
+    }
+    return svg + '</svg>';
+  }
+
+  // 見取り図（縦断面）。focusSite の番号を紫にする
+  function siteMap(focusSite, lesionMm) {
+    var W = 340, H = 156, yc = 94, X = { prox: 62, mla: 170, dist: 278 };
+    var hs = 26 / (MAXD / 2);
+    function mean(b) { return b.min && b.max ? (b.min + b.max) / 2 : (b.min || b.max || (b.area ? 2 * Math.sqrt(b.area / Math.PI) : 0)); }
+    var he = {}, hl = {};
+    ['prox', 'mla', 'dist'].forEach(function (key) { he[key] = mean(SITES[key].eem) / 2 * hs; hl[key] = mean(SITES[key].lumen) / 2 * hs; });
+    function h(map, x) {
+      if (x <= X.prox) return map.prox;
+      if (x >= X.dist) return map.dist;
+      var a = x < X.mla ? 'prox' : 'mla', b = x < X.mla ? 'mla' : 'dist';
+      var t = (x - X[a]) / (X[b] - X[a]), w = (1 - Math.cos(Math.PI * t)) / 2;
+      return map[a] * (1 - w) + map[b] * w;
+    }
+    function band(map) {
+      var top = [], bottom = [];
+      for (var x = 8; x <= 332; x += 2) { top.push(f(x) + ',' + f(yc - h(map, x))); bottom.unshift(f(x) + ',' + f(yc + h(map, x))); }
+      return { poly: top.concat(bottom).join(' '), top: top.join(' '), bottom: bottom.slice().reverse().join(' ') };
+    }
+    var E = band(he), L = band(hl);
+    uid += 1;
+    var pid = 'pq' + uid;
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="病変の見取り図">' + hatch(pid);
+    s += '<text x="4" y="12" font-size="11" fill="#5b6472">← 近位（大動脈側）</text>';
+    s += '<text x="336" y="12" font-size="11" fill="#5b6472" text-anchor="end">遠位（末梢側） →</text>';
+    s += '<polygon points="' + E.poly + '" fill="url(#' + pid + ')"/>';
+    s += '<polygon points="' + L.poly + '" fill="#fdecec"/>';
+    s += '<polyline points="' + E.top + '" fill="none" stroke="#111827" stroke-width="2"/><polyline points="' + E.bottom + '" fill="none" stroke="#111827" stroke-width="2"/>';
+    s += '<polyline points="' + L.top + '" fill="none" stroke="#b91c1c" stroke-width="1.5"/><polyline points="' + L.bottom + '" fill="none" stroke="#b91c1c" stroke-width="1.5"/>';
+    var names = { prox: '近位参照部', mla: 'MLA', dist: '遠位参照部' }, no = { prox: '1', mla: '2', dist: '3' };
+    ['prox', 'mla', 'dist'].forEach(function (key) {
+      var x = X[key], on = key === focusSite;
+      s += '<line x1="' + x + '" y1="60" x2="' + x + '" y2="128" stroke="#6b7280" stroke-width="1" stroke-dasharray="3 3"/>';
+      s += '<circle cx="' + x + '" cy="31" r="11" fill="' + (on ? FOCUS : '#fff') + '" stroke="' + (on ? FOCUS : '#1e3a8a') + '" stroke-width="2"/>';
+      s += '<text x="' + x + '" y="35.5" text-anchor="middle" font-size="13" font-weight="800" fill="' + (on ? '#fff' : '#1e3a8a') + '">' + no[key] + '</text>';
+      s += '<text x="' + x + '" y="56" text-anchor="middle" font-size="11" font-weight="' + (on ? '800' : '600') + '" fill="' + (on ? FOCUS : '#374151') + '">' + names[key] + '</text>';
+    });
+    s += '<line x1="' + X.prox + '" y1="136" x2="' + X.dist + '" y2="136" stroke="#111827" stroke-width="1.2"/>';
+    s += '<line x1="' + X.prox + '" y1="131" x2="' + X.prox + '" y2="141" stroke="#111827" stroke-width="1.2"/><line x1="' + X.dist + '" y1="131" x2="' + X.dist + '" y2="141" stroke="#111827" stroke-width="1.2"/>';
+    s += '<text x="' + X.mla + '" y="152" text-anchor="middle" font-size="12" fill="#111827">病変長 ' + lesionMm + ' mm</text>';
+    return s + '</svg>';
+  }
+
+  // 図の見方（固定の図解。症例の値ではないので数値は書かない）
+  function guide() {
+    uid += 1;
+    var pid = 'pq' + uid, cx = 75, cy = 64, k = 1;
+    var e = { rx: 62, ry: 50 }, l = { rx: 32, ry: 23 };
+    var s = '<svg viewBox="0 0 150 130" role="img" aria-label="図の見方の図解">' + hatch(pid);
+    s += ellipse(cx, cy, e, k, 'fill="url(#' + pid + ')" stroke="#111827" stroke-width="2.5"');
+    s += ellipse(cx + 4, cy - 2, l, k, 'fill="#fdecec" stroke="#b91c1c" stroke-width="1.5"');
+    s += axis(cx + 4, cy - 2, l, k, 'max') + axis(cx + 4, cy - 2, l, k, 'min');
+    s += '<circle cx="' + (cx + 4) + '" cy="' + (cy - 2) + '" r="3.5" fill="#9ca3af" stroke="#4b5563" stroke-width="1"/>';
+    s += '<text x="' + (cx + 30) + '" y="' + (cy - 26) + '" font-size="10" font-weight="700" stroke="#fff" stroke-width="3" paint-order="stroke" fill="#5b21b6">最大径</text>';
+    s += '<text x="' + (cx + 12) + '" y="' + (cy + 30) + '" font-size="10" font-weight="700" stroke="#fff" stroke-width="3" paint-order="stroke" fill="#5b21b6">最小径</text>';
+    s += '<text x="' + (cx - 26) + '" y="' + (cy + 6) + '" font-size="10" font-weight="700" stroke="#fff" stroke-width="3" paint-order="stroke" fill="#b91c1c">内腔</text>';
+    s += '<text x="75" y="126" text-anchor="middle" font-size="10" font-weight="700" stroke="#fff" stroke-width="3" paint-order="stroke" fill="#111827">EEM（外弾性板）</text>';
+    return s + '</svg>';
+  }
+
+  function put(id, html) { document.getElementById(id).innerHTML = html; }
+  put('fig-map', siteMap('mla', '18.1'));
+  put('fig-guide', guide());
+  put('fig-prox', cross(SITES.prox, 112, null, { stent: true }));
+  put('fig-mla', cross(SITES.mla, 112, 'lumen.min', { stent: true }));
+  put('fig-dist', cross(SITES.dist, 112, null, { stent: true }));
+
+  var d = SITES.dist;
+  var states = [
+    ['未入力', cross({}, 100)],
+    ['面積だけ<br>（等価円で描く）', cross({ lumen: { area: d.lumen.area }, eem: { area: d.eem.area } }, 100)],
+    ['最小径・最大径<br>（楕円で描く）', cross(d, 100, null, { stent: true })],
+    ['入力中: 内腔の面積', cross(d, 100, 'lumen.area')],
+    ['入力中: EEM の最大径', cross(d, 100, 'eem.max')],
+    ['入力エラー<br>（内腔 ＞ EEM）', cross({ lumen: { min: 3.6, max: 3.8 }, eem: { min: 3.3, max: 3.5 } }, 100, null, { error: true })]
+  ];
+  put('states', states.map(function (x) { return '<figure>' + x[1] + '<figcaption>' + x[0] + '</figcaption></figure>'; }).join(''));
+})();
+</script>
+</body>
+</html>

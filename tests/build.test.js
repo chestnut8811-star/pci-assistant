@@ -48,7 +48,7 @@ function indexHtml(extra) {
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
     '<meta name="color-scheme" content="light">',
-    '<title>PCIアシスタント</title>',
+    '<title>ステント先生</title>',
     '<link rel="manifest" href="manifest.webmanifest">',
     '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">',
     '<link rel="icon" href="icons/icon-192.png">',
@@ -686,24 +686,50 @@ function readPng(buffer) {
   assert.equal(chunks[0].type, 'IHDR');
   assert.equal(chunks[chunks.length - 1].type, 'IEND');
   const ihdr = chunks[0].data;
-  return {
-    width: ihdr.readUInt32BE(0),
-    height: ihdr.readUInt32BE(4),
-    bitDepth: ihdr[8],
-    colorType: ihdr[9],
-    raw: zlib.inflateSync(Buffer.concat(chunks.filter((c) => c.type === 'IDAT').map((c) => c.data)))
+  const width = ihdr.readUInt32BE(0);
+  const height = ihdr.readUInt32BE(4);
+  const raw = zlib.inflateSync(Buffer.concat(chunks.filter((c) => c.type === 'IDAT').map((c) => c.data)));
+  // 行ごとのフィルタ（0〜4）を解いて RGB の画素にする（PNG の仕様どおり）
+  const stride = width * 3;
+  const rgb = Buffer.alloc(stride * height);
+  const paeth = (a, b, c) => {
+    const q = a + b - c;
+    const pa = Math.abs(q - a);
+    const pb = Math.abs(q - b);
+    const pc = Math.abs(q - c);
+    return (pa <= pb && pa <= pc) ? a : (pb <= pc ? b : c);
   };
+  if (ihdr[9] === 2 && raw.length === height * (stride + 1)) {
+    for (let y = 0; y < height; y++) {
+      const filter = raw[y * (stride + 1)];
+      assert.ok(filter <= 4, '行のフィルタは 0〜4');
+      for (let i = 0; i < stride; i++) {
+        const a = i >= 3 ? rgb[y * stride + i - 3] : 0;
+        const b = y > 0 ? rgb[(y - 1) * stride + i] : 0;
+        const c = (i >= 3 && y > 0) ? rgb[(y - 1) * stride + i - 3] : 0;
+        let v = raw[y * (stride + 1) + 1 + i];
+        if (filter === 1) v += a;
+        else if (filter === 2) v += b;
+        else if (filter === 3) v += (a + b) >> 1;
+        else if (filter === 4) v += paeth(a, b, c);
+        rgb[y * stride + i] = v & 255;
+      }
+    }
+  }
+  return { width, height, bitDepth: ihdr[8], colorType: ihdr[9], raw, rgb };
 }
 
-test('アイコン4つの PNG 形式・図柄・安全領域・再現性を検査する', () => {
+test('アイコン4つ: 元画像（assets/icon-source.png）から作り、黒い縁を消し、maskable は安全領域に収める', () => {
   const r = run();
   assertOk(r.result);
-  const background = [127, 220, 255];
-  const heart = [255, 86, 118];
-  const vessel = [255, 140, 157];
-  const white = [255, 255, 255];
-  const gold = [255, 214, 80];
   assert.deepEqual(icons.ICONS.map((i) => [i.file, i.size]), Object.entries(ICON_SIZES));
+  // 元画像は 8 ビット RGB の正方形の PNG（色の情報・メタデータの付属チャンクなし）
+  const source = readPng(fs.readFileSync(icons.SOURCE));
+  assert.equal(source.colorType, 2);
+  assert.equal(source.width, source.height);
+  const luminance = (c) => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  // 絵と文字の画素（暗いか、彩度が高い）。背景の水色と文字のまわりの白いぼかしは含まない
+  const isContent = (c) => luminance(c) < 170 || (Math.max(...c) - Math.min(...c) > 90 && luminance(c) < 215);
   for (const [name, size] of Object.entries(ICON_SIZES)) {
     const maskable = name === 'icon-maskable-512.png';
     const buffer = fs.readFileSync(path.join(r.outDir, 'icons', name));
@@ -712,50 +738,55 @@ test('アイコン4つの PNG 形式・図柄・安全領域・再現性を検�
     assert.equal(png.height, size, name);
     assert.equal(png.bitDepth, 8);
     assert.equal(png.colorType, 2, '透過なしの RGB（iOS のホーム画面で黒く抜けない）');
-    const rowLength = size * 3 + 1;
-    assert.equal(png.raw.length, size * rowLength);
-    const offset = (x, y) => y * rowLength + 1 + x * 3;
-    const pixel = (x, y) => Array.from(png.raw.subarray(offset(x, y), offset(x, y) + 3));
-    for (const [x, y] of [[0, 0], [size - 1, 0], [0, size - 1], [size - 1, size - 1]]) {
-      assert.deepEqual(pixel(x, y), background, name + ' の四隅は水色');
+    assert.equal(png.raw.length, size * (size * 3 + 1));
+    const pixel = (x, y) => Array.from(png.rgb.subarray((y * size + x) * 3, (y * size + x) * 3 + 3));
+    // 黒い縁と角が残っていない: 外周2画素はどこも明るい水色（青 ≥ 赤）
+    for (let i = 0; i < size; i++) {
+      for (const [x, y] of [[i, 0], [i, 1], [i, size - 1], [i, size - 2], [0, i], [1, i], [size - 1, i], [size - 2, i]]) {
+        const c = pixel(x, y);
+        if (!(luminance(c) > 200 && c[2] >= c[0])) assert.fail(name + ' の外周に背景でない色: ' + x + ', ' + y + ' ' + c);
+      }
     }
-    const scale = maskable ? 0.9 : 1;
-    const coordinate = (value) => Math.floor((0.5 + (value - 0.5) * scale) * size);
-    const at = (x, y) => pixel(coordinate(x), coordinate(y));
-    assert.deepEqual(at(0.40, 0.62), heart, name + ' の心臓');
-    assert.deepEqual(at(0.31, 0.47), white, name + ' の心臓のツヤ');
-    assert.deepEqual(at(0.58, 0.20), vessel, name + ' の大動脈');
-    assert.deepEqual(at(0.31, 0.21), white, name + ' の心臓上部のカテーテル');
-    assert.deepEqual(at(0.55, 0.44), white, name + ' の心臓表面に沿うカテーテル');
-    assert.deepEqual(at(0.629, 0.553), gold, name + ' のステント（縞の間の黄色）');
-    assert.deepEqual(at(0.59, 0.71), vessel, name + ' の冠動脈');
-
-    const center = size / 2;
-    const safeRadius = size * (maskable ? 0.4 : 0.45);
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        const dx = x + 0.5 - center;
-        const dy = y + 0.5 - center;
-        if (dx * dx + dy * dy <= safeRadius * safeRadius) continue;
-        const p = offset(x, y);
-        if (png.raw[p] !== background[0] || png.raw[p + 1] !== background[1] || png.raw[p + 2] !== background[2]) {
-          assert.fail(name + ' の安全領域の外に図柄がある: ' + x + ', ' + y);
+    // 絵と文字がある（暗い画素がそれなりにある）
+    let dark = 0;
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (luminance(pixel(x, y)) < 100) dark++;
+    assert.ok(dark > size * size * (maskable ? 0.02 : 0.04), name + ' に絵と文字がある');
+    // maskable: 絵と文字は中心から半径 40% の安全領域の内側
+    if (maskable) {
+      const limit = size * 0.4;
+      for (let y = 0; y < size; y++) {
+        for (let x = 0; x < size; x++) {
+          if (!isContent(pixel(x, y))) continue;
+          const d = Math.hypot(x + 0.5 - size / 2, y + 0.5 - size / 2);
+          if (d > limit) assert.fail(name + ' の安全領域の外に絵か文字がある: ' + x + ', ' + y);
         }
       }
     }
-
     // 何度作っても同じ
     const rendered = maskable ? icons.renderIcon(size, { maskable: true }) : icons.renderIcon(size);
     assert.ok(buffer.equals(rendered), name + ' は毎回同じ内容');
   }
 });
 
+test('アイコン: PNG の読み書きは往復で同じ画素になり、PNG でないものは読まない', () => {
+  // encodePng ↔ decodePng の往復（行ごとのフィルタを選んでも画素は変わらない）
+  const w = 37;
+  const h = 23;
+  const rgb = Buffer.alloc(w * h * 3);
+  for (let i = 0; i < rgb.length; i++) rgb[i] = (i * 37 + (i >> 5) * 11) & 255;
+  const decoded = icons.decodePng(icons.encodePng(w, h, rgb));
+  assert.equal(decoded.width, w);
+  assert.equal(decoded.height, h);
+  assert.ok(Buffer.from(decoded.rgb).equals(rgb));
+  assert.throws(() => icons.decodePng(Buffer.from('not a png')), /PNG/);
+});
+
 // ───────────────────────── manifest ─────────────────────────
 
 test('manifest: 名前・start_url・scope・display・lang・アイコン', () => {
   const m = JSON.parse(MANIFEST_TEXT);
-  assert.equal(m.name, 'PCIアシスタント');
-  assert.equal(m.short_name, 'PCIアシスト');
+  assert.equal(m.name, 'ステント先生');
+  assert.equal(m.short_name, 'ステント先生');
   assert.equal(m.start_url, './');
   assert.equal(m.scope, './');
   assert.equal(m.display, 'standalone');

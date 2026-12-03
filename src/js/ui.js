@@ -1,4 +1,4 @@
-/* PCIアシスタント — 画面制御（DOM に触れるのはこのファイルだけ）
+/* ステント先生 — 画面制御（DOM に触れるのはこのファイルだけ）
  * 計算は PCI.calc、図は PCI.diagram、保存は PCI.store、文面は PCI.data / PCI.knowledge が持つ。
  * 動的な文字列はすべて esc() を通してから HTML に入れる。外部への通信はしない。 */
 (function () {
@@ -22,6 +22,15 @@
   var scrollPos = {};
   var sourceShort = {};
   var openDetails = {};   // 結果画面を描き直しても折りたたみの開閉を保つ
+
+  // 入力画面の図（docs/design-input-diagram.md）
+  var SITE_FIELD_RE = /^(prox|mla|dist)\.(lumen|eem)\.(area|min|max)$/;
+  var ITEM_LABELS = { area: '面積', min: '最小径', max: '最大径' };
+  var focusState = { site: null, part: null, field: null };   // 入力中の欄
+  var lastResult = null;
+  var blurTimer = null;
+  var revealTimer = null;
+  var skipRevealUntil = 0;
 
   // ---------------------------------------------------------------- 小道具
 
@@ -233,8 +242,119 @@
       return;
     }
     renderInputSide(r);
+    renderInputDiagrams(r);
     renderProposalBar(r);
     renderResult(r);
+  }
+
+  // 入力画面の図: 3部位の断面図と見取り図を、入力中の欄に合わせて描き直す（縮尺が共通なので3枚とも）
+  function renderInputDiagrams(r) {
+    lastResult = r;
+    var model = (r && r.diagram) || {};
+    SITE_KEYS.forEach(function (key) {
+      var box = $('[data-fig="' + key + '"]');
+      if (box) {
+        var focus = focusState.site === key ? focusState.part : null;
+        try {
+          box.innerHTML = diagram.renderInputSection(model, key, { focus: focus, idPrefix: 'in-' + key });
+        } catch (e) {
+          box.innerHTML = '';
+        }
+      }
+      var note = $('[data-focus-for="' + key + '"]');
+      if (note) {
+        var html = focusNoteHtml(r, key);
+        note.innerHTML = html;
+        note.hidden = !html;
+      }
+      // 内腔が EEM からはみ出して描かれるときの注記（近似の円のせいか、値の確認が要るか）
+      var fit = $('[data-note-for="' + key + '"]');
+      if (fit) {
+        var text = '';
+        try { text = diagram.inputSectionNote(model, key); } catch (e) { text = ''; }
+        fit.textContent = text;
+        fit.hidden = !text;
+      }
+    });
+    renderSiteMapFigure(model);
+  }
+
+  // 「入力中: 内腔の最小径（図の紫の線）」。図に紫の表示が出ているときだけ括弧の案内を付ける
+  function focusNoteHtml(r, key) {
+    if (focusState.site !== key || !focusState.part) return '';
+    var parts = focusState.part.split('.');
+    var b = parts[0];
+    var item = parts[1];
+    var name = (b === 'eem' ? 'EEM の' : data.BOUNDARY_LABELS[b] + 'の') + ITEM_LABELS[item];
+    var s = r && r.diagram && r.diagram.sites ? r.diagram.sites[key] : null;
+    var shape = s ? s[b + 'Shape'] : null;
+    var hint = '';
+    if (s && !s.inputError && shape) {
+      if (item === 'area' && (isNum(shape.area) || isNum(shape.min) || isNum(shape.max))) hint = '（図の紫の範囲）';
+      if (item !== 'area' && isNum(shape[item])) hint = '（図の紫の線）';
+    }
+    return '入力中: <b>' + esc(name) + '</b>' + esc(hint);
+  }
+
+  function renderSiteMapFigure(model) {
+    var box = $('#site-map');
+    if (!box) return;
+    var focus = focusState.site ||
+      (focusState.field === 'lesionLength' ? 'length' : (focusState.field === 'mlaPosition' ? 'mla' : null));
+    try {
+      box.innerHTML = diagram.renderSiteMap(model, { focus: focus, idPrefix: 'in-map' });
+      var layout = diagram.siteMapLayout(model);
+      $all('.map-btn').forEach(function (btn) {
+        var m = layout.markers[btn.getAttribute('data-goto')];
+        if (!m) return;
+        btn.style.left = (m.x / layout.width * 100).toFixed(3) + '%';
+        btn.style.top = (m.y / layout.height * 100).toFixed(3) + '%';
+      });
+    } catch (e) {
+      box.innerHTML = '';
+    }
+  }
+
+  // 見取り図の番号 → その部位のカードへ移り、最初の空欄（なければ内腔の面積）にカーソルを置く
+  function gotoSite(key) {
+    var card = $('fieldset[data-site="' + key + '"]');
+    if (!card) return;
+    var inputs = $all('input[data-field]', card);
+    var target = inputs.filter(function (el) { return el.value === ''; })[0] || inputs[0];
+    skipRevealUntil = Date.now() + 900;   // 動かしている間は 4.4 の位置合わせをしない
+    try { card.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { card.scrollIntoView(true); }
+    if (!target) return;
+    try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
+    // 動かし終えたら、キーボードで隠れていないか一度だけ合わせ直す
+    setTimeout(function () {
+      if (document.activeElement === target) revealSiteCard(card);
+    }, 950);
+  }
+
+  // 4.4: キーボードが出ていても、部位のカード全体（図と入力欄）が見えるように画面を動かす。
+  // カードが見える範囲より高いときは何もしない（ブラウザの既定の動きに任せる）
+  function revealSiteCard(card) {
+    var main = $('#main');
+    if (!card || !main) return;
+    var vv = window.visualViewport;
+    var viewTop = vv ? vv.offsetTop : 0;
+    var viewBottom = viewTop + (vv ? vv.height : window.innerHeight);
+    var m = main.getBoundingClientRect();
+    var top = Math.max(m.top, viewTop);
+    var bottom = Math.min(m.bottom, viewBottom);
+    var c = card.getBoundingClientRect();
+    if (c.height > bottom - top) return;
+    if (c.top < top) main.scrollTop -= (top - c.top) + 6;
+    else if (c.bottom > bottom) main.scrollTop += (c.bottom - bottom) + 6;
+  }
+
+  function scheduleReveal(el) {
+    if (revealTimer) clearTimeout(revealTimer);
+    revealTimer = setTimeout(function () {
+      revealTimer = null;
+      if (Date.now() < skipRevealUntil || document.activeElement !== el) return;
+      revealSiteCard(el.closest ? el.closest('fieldset.site') : null);
+    }, 350);
   }
 
   // 入力画面: 欄の状態、部位ごとの注意、派生値
@@ -747,6 +867,10 @@
     var h = data.HELP || {};
     $('#help-measure').innerHTML = (h.ivus || []).map(function (x) { return '<li>' + esc(x.text) + '</li>'; }).join('');
     $('#help-length').innerHTML = (h.length || []).map(function (x) { return '<li>' + esc(x.text) + '</li>'; }).join('');
+    var guide = $('#guide-fig');
+    if (guide) {
+      try { guide.innerHTML = diagram.renderGuide({ idPrefix: 'in-guide' }); } catch (e) { guide.innerHTML = ''; }
+    }
   }
 
   // ---------------------------------------------------------------- 画面の切り替え
@@ -784,6 +908,26 @@
     scheduleSave();
   }
 
+  function onFieldFocus(e) {
+    var key = e.target.getAttribute('data-field');
+    if (!key) return;
+    if (blurTimer) { clearTimeout(blurTimer); blurTimer = null; }
+    var m = SITE_FIELD_RE.exec(key);
+    focusState = m ? { site: m[1], part: m[2] + '.' + m[3], field: key } : { site: null, part: null, field: key };
+    if (lastResult) renderInputDiagrams(lastResult);
+    if (m) scheduleReveal(e.target);
+  }
+
+  // 欄から欄へ移るときは focus が続けて来るので、少し待ってから「入力中」を消す
+  function onFieldBlur() {
+    if (blurTimer) clearTimeout(blurTimer);
+    blurTimer = setTimeout(function () {
+      blurTimer = null;
+      focusState = { site: null, part: null, field: null };
+      if (lastResult) renderInputDiagrams(lastResult);
+    }, 0);
+  }
+
   function onFieldKeydown(e) {
     if (e.key !== 'Enter') return;
     e.preventDefault();
@@ -808,7 +952,19 @@
     $all('input[data-field]').forEach(function (el) {
       el.addEventListener('input', onFieldInput);
       el.addEventListener('keydown', onFieldKeydown);
+      el.addEventListener('focus', onFieldFocus);
+      el.addEventListener('blur', onFieldBlur);
     });
+    $all('.map-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () { gotoSite(btn.getAttribute('data-goto')); });
+    });
+    if (window.visualViewport) {
+      // キーボードの出入りで見える高さが変わったら、入力中の部位のカードを見える位置へ
+      window.visualViewport.addEventListener('resize', function () {
+        var el = document.activeElement;
+        if (el && el.getAttribute && SITE_FIELD_RE.test(el.getAttribute('data-field') || '')) scheduleReveal(el);
+      });
+    }
 
     $('#vessel').addEventListener('change', function (e) {
       state.input.vessel = e.target.value;

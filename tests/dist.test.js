@@ -111,3 +111,25 @@ test('ui.js は外部通信の API・危険な書き方を使わない', () => {
   assert.ok(!/\bfetch\b/.test(ui));
   assert.ok(!/\.href\s*=[^=]/.test(ui));
 });
+
+test('入力画面の図の枠・見取り図の番号ボタン（部位と対応）・Enter の最後の欄だけ done', () => {
+  const html = fs.readFileSync(path.join(SRC, 'index.html'), 'utf8');
+  for (const s of ['prox', 'mla', 'dist']) {
+    for (const attr of ['data-fig', 'data-note-for', 'data-focus-for', 'data-derived']) {
+      assert.equal((html.match(new RegExp(attr + '="' + s + '"', 'g')) || []).length, 1, attr + ' ' + s);
+    }
+    assert.ok(html.includes('<fieldset class="site" data-site="' + s + '">'), s);
+  }
+  assert.equal((html.match(/id="site-map"/g) || []).length, 1);
+  assert.equal((html.match(/id="guide-fig"/g) || []).length, 1);
+  const gotos = Array.from(html.matchAll(/class="map-btn" data-goto="([a-z]+)"/g), (m) => m[1]);
+  assert.deepEqual(gotos, ['prox', 'mla', 'dist']);
+  const inputs = html.match(/<input[^>]*data-field="[^"]+"[^>]*>/g) || [];
+  const hints = inputs.map((t) => (/enterkeyhint="([a-z]+)"/.exec(t) || [])[1]);
+  assert.deepEqual(hints.slice(0, -1).filter((h) => h !== 'next'), [], '最後以外は next');
+  assert.equal(hints[hints.length - 1], 'done');
+  assert.match(inputs[inputs.length - 1], /data-field="dist\.eem\.max"/);
+  // 「病変の位置と長さ」（見取り図と病変長）は IVUS 計測値より前
+  assert.ok(html.indexOf('id="site-map"') < html.indexOf('data-field="lesionLength"'));
+  assert.ok(html.indexOf('data-field="lesionLength"') < html.indexOf('data-site="prox"'));
+});

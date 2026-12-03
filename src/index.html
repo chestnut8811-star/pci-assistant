@@ -9,9 +9,9 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="PCIアシスト">
+<meta name="apple-mobile-web-app-title" content="ステント先生">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>PCIアシスタント</title>
+<title>ステント先生</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -23,7 +23,7 @@
   <header class="app-header">
     <div class="app-title">
       <svg class="app-logo" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="1" y="7" width="22" height="10" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 8.5l2.5 7M9.5 8.5l2.5 7M14 8.5l2.5 7M18.5 8.5l-2 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-      <span class="app-name">PCIアシスタント</span>
+      <span class="app-name">ステント先生</span>
       <span class="app-tag">IVUS ステントサイジング</span>
     </div>
     <p class="disclaimer" id="disclaimer">計算補助・教育用です。最終判断は術者が行ってください。</p>
@@ -54,11 +54,62 @@
       </div>
 
       <div class="card">
+        <h2 class="card-title">病変の位置と長さ</h2>
+        <div class="map-wrap">
+          <div class="map-fig" id="site-map"></div>
+          <button type="button" class="map-btn" data-goto="prox" aria-label="1 近位参照部の入力へ移る"></button>
+          <button type="button" class="map-btn" data-goto="mla" aria-label="2 MLA 部位の入力へ移る"></button>
+          <button type="button" class="map-btn" data-goto="dist" aria-label="3 遠位参照部の入力へ移る"></button>
+        </div>
+        <p class="hint">番号を押すと、その部位の入力へ移ります。灰色の番号は、まだ値のない部位です。</p>
+        <div class="row2 after-map">
+          <label class="field">
+            <span class="field-label">病変長 L</span>
+            <span class="with-unit"><input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="lesionLength" aria-label="病変長 (mm)"><span class="unit">mm</span></span>
+          </label>
+          <label class="field">
+            <span class="field-label">MLA 位置 <span class="opt">任意</span></span>
+            <span class="with-unit"><input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="mlaPosition" aria-label="MLA 位置 (遠位参照部からの距離 mm)"><span class="unit">mm</span></span>
+          </label>
+        </div>
+        <p class="hint">病変長は遠位参照部から近位参照部までの長さ。MLA 位置は遠位参照部からの距離で、図だけに使います（未入力なら病変長の半分の位置に描きます）。</p>
+        <div class="msgs" data-msgs-for="lesion"></div>
+        <details class="help">
+          <summary>長さの測り方</summary>
+          <ul id="help-length"></ul>
+        </details>
+      </div>
+
+      <div class="card">
         <h2 class="card-title">IVUS 計測値</h2>
         <p class="hint">IVUS 装置に表示された値を入力します。空欄の項目は計算に使いません。PB は面積から計算します。</p>
 
+        <details class="help guide" open>
+          <summary>図の見方</summary>
+          <div class="guide-body">
+            <div class="guide-fig" id="guide-fig"></div>
+            <ul class="guide-list">
+              <li><span class="gk gk-eem" aria-hidden="true"></span><span>EEM（外弾性板）の境界</span></li>
+              <li><span class="gk gk-lumen" aria-hidden="true"></span><span>内腔の境界</span></li>
+              <li><span class="gk gk-plaque" aria-hidden="true"></span><span>プラーク＋中膜（EEM と内腔の間）</span></li>
+              <li><span class="gk gk-axis" aria-hidden="true"></span><span>最小径・最大径: 内腔（血管）の中心を通る最短・最長の径（カテーテルの中心ではない）</span></li>
+              <li><span class="gk gk-stent" aria-hidden="true"></span><span>提案ステント径</span></li>
+              <li><span class="gk gk-cath" aria-hidden="true"></span><span>IVUS カテーテル（位置・大きさは模式）</span></li>
+            </ul>
+          </div>
+          <p class="hint">面積は境界で囲まれた範囲。入力欄を選ぶと、図のその部分が紫色になります（面積の欄では、入れた面積の円）。断面図は3部位とも同じ縮尺の模式図です。楕円の向き、MLA 部位の内腔の偏り、カテーテルの位置・大きさは見た目だけです。</p>
+        </details>
+
         <fieldset class="site" data-site="prox">
-          <legend class="site-title">近位参照部</legend>
+          <legend class="site-title"><span class="site-no" aria-hidden="true">1</span>近位参照部<span class="vh">、</span><span class="site-tag">近位の後拡張の目安</span></legend>
+          <div class="site-visual">
+            <div class="sv-fig" data-fig="prox"></div>
+            <div class="sv-side">
+              <div class="derived" data-derived="prox"></div>
+              <p class="sv-note" data-note-for="prox" hidden></p>
+              <p class="sv-focus" data-focus-for="prox" hidden></p>
+            </div>
+          </div>
           <div class="mgrid">
             <span class="mg-corner" aria-hidden="true"></span>
             <span class="mg-col" aria-hidden="true">面積<small>mm²</small></span>
@@ -74,11 +125,18 @@
             <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="prox.eem.max" aria-label="近位参照部 EEM 最大径 (mm)">
           </div>
           <div class="msgs" data-msgs-for="prox"></div>
-          <div class="derived" data-derived="prox"></div>
         </fieldset>
 
         <fieldset class="site" data-site="mla">
-          <legend class="site-title">MLA 部位</legend>
+          <legend class="site-title"><span class="site-no" aria-hidden="true">2</span>MLA 部位<span class="vh">、</span><span class="site-tag">狭窄の評価</span></legend>
+          <div class="site-visual">
+            <div class="sv-fig" data-fig="mla"></div>
+            <div class="sv-side">
+              <div class="derived" data-derived="mla"></div>
+              <p class="sv-note" data-note-for="mla" hidden></p>
+              <p class="sv-focus" data-focus-for="mla" hidden></p>
+            </div>
+          </div>
           <div class="mgrid">
             <span class="mg-corner" aria-hidden="true"></span>
             <span class="mg-col" aria-hidden="true">面積<small>mm²</small></span>
@@ -94,11 +152,18 @@
             <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="mla.eem.max" aria-label="MLA 部位 EEM 最大径 (mm)">
           </div>
           <div class="msgs" data-msgs-for="mla"></div>
-          <div class="derived" data-derived="mla"></div>
         </fieldset>
 
         <fieldset class="site" data-site="dist">
-          <legend class="site-title">遠位参照部</legend>
+          <legend class="site-title"><span class="site-no" aria-hidden="true">3</span>遠位参照部<span class="vh">、</span><span class="site-tag key"><span aria-hidden="true">★ </span>ステント径の基準</span></legend>
+          <div class="site-visual">
+            <div class="sv-fig" data-fig="dist"></div>
+            <div class="sv-side">
+              <div class="derived" data-derived="dist"></div>
+              <p class="sv-note" data-note-for="dist" hidden></p>
+              <p class="sv-focus" data-focus-for="dist" hidden></p>
+            </div>
+          </div>
           <div class="mgrid">
             <span class="mg-corner" aria-hidden="true"></span>
             <span class="mg-col" aria-hidden="true">面積<small>mm²</small></span>
@@ -111,35 +176,14 @@
             <span class="mg-row" aria-hidden="true">EEM</span>
             <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="dist.eem.area" aria-label="遠位参照部 EEM 面積 (mm²)">
             <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="dist.eem.min" aria-label="遠位参照部 EEM 最小径 (mm)">
-            <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="dist.eem.max" aria-label="遠位参照部 EEM 最大径 (mm)">
+            <input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" data-field="dist.eem.max" aria-label="遠位参照部 EEM 最大径 (mm)">
           </div>
           <div class="msgs" data-msgs-for="dist"></div>
-          <div class="derived" data-derived="dist"></div>
         </fieldset>
 
         <details class="help">
           <summary>計測のヒント</summary>
           <ul id="help-measure"></ul>
-        </details>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title">病変長</h2>
-        <div class="row2">
-          <label class="field">
-            <span class="field-label">病変長 L</span>
-            <span class="with-unit"><input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" data-field="lesionLength" aria-label="病変長 (mm)"><span class="unit">mm</span></span>
-          </label>
-          <label class="field">
-            <span class="field-label">MLA 位置 <span class="opt">任意</span></span>
-            <span class="with-unit"><input class="num" type="text" inputmode="decimal" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" data-field="mlaPosition" aria-label="MLA 位置 (遠位参照部からの距離 mm)"><span class="unit">mm</span></span>
-          </label>
-        </div>
-        <p class="hint">病変長は遠位参照部から近位参照部までの長さ。MLA 位置は遠位参照部からの距離で、図だけに使います（未入力なら病変長の半分の位置に描きます）。</p>
-        <div class="msgs" data-msgs-for="lesion"></div>
-        <details class="help">
-          <summary>長さの測り方</summary>
-          <ul id="help-length"></ul>
         </details>
       </div>
 
