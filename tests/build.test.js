@@ -23,6 +23,7 @@ const serve = require('../scripts/serve.js');
 
 const MANIFEST_TEXT = fs.readFileSync(path.join(ROOT, 'src', 'pwa', 'manifest.webmanifest'), 'utf8');
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const ICON_SIZES = { 'icon-192.png': 192, 'icon-512.png': 512, 'apple-touch-icon.png': 180, 'icon-maskable-512.png': 512 };
 
 // ───────────────────────── 小さなテスト用 src ─────────────────────────
 
@@ -150,7 +151,7 @@ test('正常な src は1ファイルにまとまり、検査を通る', () => {
   assert.ok(r.html.includes('<link rel="icon" href="icons/icon-192.png">'));
   // dist の中身
   assert.equal(fs.readFileSync(path.join(r.outDir, 'manifest.webmanifest'), 'utf8'), MANIFEST_TEXT);
-  ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png'].forEach((name) => {
+  Object.keys(ICON_SIZES).forEach((name) => {
     assert.ok(fs.existsSync(path.join(r.outDir, 'icons', name)), name);
   });
 });
@@ -177,8 +178,8 @@ test('ビルド ID は埋め込んだ CSS と JS で決まり、2回ビルドし
   assertOk(first.result);
   assertOk(second.result);
   assert.equal(first.result.buildId, second.result.buildId);
-  ['index.html', 'manifest.webmanifest', 'sw.js', 'icons/icon-192.png', 'icons/icon-512.png',
-    'icons/apple-touch-icon.png'].forEach((rel) => {
+  const iconPaths = Object.keys(ICON_SIZES).map((name) => 'icons/' + name);
+  ['index.html', 'manifest.webmanifest', 'sw.js', ...iconPaths].forEach((rel) => {
     assert.ok(fs.readFileSync(path.join(first.outDir, rel)).equals(fs.readFileSync(path.join(second.outDir, rel))), rel);
   });
   // 同じフォルダへもう一度ビルドしても変わらない
@@ -616,7 +617,7 @@ test('verifyDist: manifest・アイコン・sw.js の検査', () => {
   assert.ok(verifyDist(r.outDir).some((v) => v.detail.includes('__PCI_CACHE_VERSION__')));
   fs.writeFileSync(swFile, sw);
 
-  ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png'].forEach((name) => {
+  Object.keys(ICON_SIZES).forEach((name) => {
     const file = path.join(r.outDir, 'icons', name);
     const bytes = fs.readFileSync(file);
     fs.rmSync(file);
@@ -694,34 +695,59 @@ function readPng(buffer) {
   };
 }
 
-test('アイコン3つが正しい PNG（シグネチャと寸法 192・512・180）', () => {
+test('アイコン4つの PNG 形式・図柄・安全領域・再現性を検査する', () => {
   const r = run();
   assertOk(r.result);
-  const expected = { 'icon-192.png': 192, 'icon-512.png': 512, 'apple-touch-icon.png': 180 };
-  assert.deepEqual(icons.ICONS.map((i) => [i.file, i.size]), Object.entries(expected));
-  Object.keys(expected).forEach((name) => {
-    const size = expected[name];
+  const background = [127, 220, 255];
+  const heart = [255, 86, 118];
+  const vessel = [255, 140, 157];
+  const white = [255, 255, 255];
+  const gold = [255, 214, 80];
+  assert.deepEqual(icons.ICONS.map((i) => [i.file, i.size]), Object.entries(ICON_SIZES));
+  for (const [name, size] of Object.entries(ICON_SIZES)) {
+    const maskable = name === 'icon-maskable-512.png';
     const buffer = fs.readFileSync(path.join(r.outDir, 'icons', name));
     const png = readPng(buffer);
     assert.equal(png.width, size, name);
     assert.equal(png.height, size, name);
     assert.equal(png.bitDepth, 8);
     assert.equal(png.colorType, 2, '透過なしの RGB（iOS のホーム画面で黒く抜けない）');
-    assert.equal(png.raw.length, size * (size * 3 + 1));
-    // 図柄: 四隅は地色、中央の行に白い帯がある
-    const pixel = (x, y) => Array.from(png.raw.subarray(y * (size * 3 + 1) + 1 + x * 3, y * (size * 3 + 1) + 4 + x * 3));
-    const corner = pixel(0, 0);
-    assert.deepEqual(pixel(size - 1, size - 1), corner);
-    assert.notDeepEqual(corner, [255, 255, 255]);
-    const mid = Math.floor(size / 2);
-    let white = 0;
-    for (let x = 0; x < size; x++) {
-      if (pixel(x, mid).every((c) => c === 255)) white++;
+    const rowLength = size * 3 + 1;
+    assert.equal(png.raw.length, size * rowLength);
+    const offset = (x, y) => y * rowLength + 1 + x * 3;
+    const pixel = (x, y) => Array.from(png.raw.subarray(offset(x, y), offset(x, y) + 3));
+    for (const [x, y] of [[0, 0], [size - 1, 0], [0, size - 1], [size - 1, size - 1]]) {
+      assert.deepEqual(pixel(x, y), background, name + ' の四隅は水色');
     }
-    assert.ok(white > 0 && white < size, name + ' の中央の行に白い模様がある');
+    const scale = maskable ? 0.9 : 1;
+    const coordinate = (value) => Math.floor((0.5 + (value - 0.5) * scale) * size);
+    const at = (x, y) => pixel(coordinate(x), coordinate(y));
+    assert.deepEqual(at(0.40, 0.62), heart, name + ' の心臓');
+    assert.deepEqual(at(0.31, 0.47), white, name + ' の心臓のツヤ');
+    assert.deepEqual(at(0.58, 0.20), vessel, name + ' の大動脈');
+    assert.deepEqual(at(0.31, 0.21), white, name + ' の心臓上部のカテーテル');
+    assert.deepEqual(at(0.55, 0.44), white, name + ' の心臓表面に沿うカテーテル');
+    assert.deepEqual(at(0.629, 0.553), gold, name + ' のステント（縞の間の黄色）');
+    assert.deepEqual(at(0.59, 0.71), vessel, name + ' の冠動脈');
+
+    const center = size / 2;
+    const safeRadius = size * (maskable ? 0.4 : 0.45);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const dx = x + 0.5 - center;
+        const dy = y + 0.5 - center;
+        if (dx * dx + dy * dy <= safeRadius * safeRadius) continue;
+        const p = offset(x, y);
+        if (png.raw[p] !== background[0] || png.raw[p + 1] !== background[1] || png.raw[p + 2] !== background[2]) {
+          assert.fail(name + ' の安全領域の外に図柄がある: ' + x + ', ' + y);
+        }
+      }
+    }
+
     // 何度作っても同じ
-    assert.ok(buffer.equals(icons.renderIcon(size)), name + ' は毎回同じ内容');
-  });
+    const rendered = maskable ? icons.renderIcon(size, { maskable: true }) : icons.renderIcon(size);
+    assert.ok(buffer.equals(rendered), name + ' は毎回同じ内容');
+  }
 });
 
 // ───────────────────────── manifest ─────────────────────────
@@ -734,10 +760,11 @@ test('manifest: 名前・start_url・scope・display・lang・アイコン', () 
   assert.equal(m.scope, './');
   assert.equal(m.display, 'standalone');
   assert.equal(m.lang, 'ja');
-  const bySize = {};
-  m.icons.forEach((icon) => { bySize[icon.sizes] = icon; });
-  assert.deepEqual(bySize['192x192'], { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' });
-  assert.deepEqual(bySize['512x512'], { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' });
+  assert.deepEqual(m.icons, [
+    { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: 'icons/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+  ]);
   assert.ok(!/https?:\/\//.test(MANIFEST_TEXT), '外部の URL を含まない');
 });
 

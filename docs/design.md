@@ -54,7 +54,7 @@ PCIアシスタント/
     ├── index.html                ★最終成果物。これ1つで file:// で動く
     ├── manifest.webmanifest
     ├── sw.js
-    └── icons/ icon-192.png  icon-512.png  apple-touch-icon.png
+    └── icons/ icon-192.png  icon-512.png  apple-touch-icon.png  icon-maskable-512.png
 ```
 
 ### 2.1 モジュールの書き方（全 JS 共通）
@@ -81,9 +81,20 @@ PCIアシスタント/
 3. 埋め込む中身のエスケープ: JS は `</script` → `<\/script`（大文字小文字を区別しない）と `<!--` → `<\!--`、CSS は `</style` → `<\/style`。
 4. ビルド ID を作る: 埋め込んだ CSS と JS を連結した文字列の SHA-256 の先頭8桁（時刻は使わない。同じソースなら同じ dist になる）。HTML 中の `__PCI_BUILD_ID__` をビルド ID に置き換える。
 5. `dist/index.html` を書き出す。
-6. `src/pwa/manifest.webmanifest` を dist にコピーし、`scripts/make-icons.js` で `dist/icons/` に3つの PNG を生成する。
+6. `src/pwa/manifest.webmanifest` を dist にコピーし、`scripts/make-icons.js` で `dist/icons/` に4つの PNG を生成する。
 7. `src/pwa/sw.js` があれば、中の `__PCI_CACHE_VERSION__` を `<data.js の APP_VERSION>-<ビルド ID>` に置き換えて `dist/sw.js` に出す。なければ `PWA: sw.js なし` と標準出力に出して続ける（最後のタスクまではこの状態。`tests/sw.test.js` が存在を検査するので、入れ忘れはテストで落ちる）。
 8. 検査（2.3）を実行し、違反が1つでもあれば違反の一覧を出して終了コード 1 で終わる。
+
+アイコンは、単色の水色 `#7fdcff` を背景に、ピンク `#ff5676` のふっくらした心臓を描く。心臓には濃いピンク `#e93563` の影を1段付け、白 `#ffffff` のツヤを入れる。コーラル `#ff8c9d` で上部の血管と心臓表面の冠動脈を描き、白いカテーテルが大動脈側から冠動脈に沿って縞を2本入れた黄色 `#ffd650` の帯（ステント）へつながる。濃い紫 `#2e2248` の輪郭線は通常版の画像幅の 2.4%。縁は4倍の解像度で描いて滑らかにし、透過なしの 8 ビット RGB PNG を生成する。
+
+| ファイル | 寸法 | 用途 |
+|---|---|---|
+| `icon-192.png` | 192×192 | manifest の通常アイコン（`any`）、HTML のアイコン参照 |
+| `icon-512.png` | 512×512 | manifest の通常アイコン（`any`） |
+| `apple-touch-icon.png` | 180×180 | iOS のホーム画面用（HTML から参照） |
+| `icon-maskable-512.png` | 512×512 | Android のアダプティブアイコン用（`maskable`） |
+
+通常版の図柄は中心から画像幅の 45% を半径とする円内に収める。maskable 版は図柄を通常版の 90% に縮小し、中心から画像幅の 40% を半径とする安全領域の外側を地色で塗る。4つのアイコンは Service Worker の事前キャッシュの対象とする。
 
 `scripts/build.js` は `module.exports = { build, verifyHtml, verifyDist }` も公開する（テストから一時フォルダへビルドするため）。`build({ srcDir, outDir })` は `{ ok, buildId, violations: [{ rule, detail }] }` を返す。`srcDir/js/data.js` がなければ版は `'0.0.0'`、`data.js`・`knowledge.js` がなければ V6 の「表示専用 URL の集合」は SVG の名前空間だけとして扱う（小さなテスト用 src でも動くようにする）。
 
@@ -101,7 +112,7 @@ PCIアシスタント/
 | V6 | URL の文字列（ファイル全体から `https?://[^\s"'<>\\)]+` で拾う） | すべてが「表示専用 URL の集合」に入っている。集合 = SVG の名前空間 `http://www.w3.org/2000/svg` ＋ `PCI.knowledge.SOURCES[].urls` ＋ `PCI.data.PRODUCTS[].sources[].url` ＋ `PCI.data.NC_SOURCE.url`（検査時に src のモジュールを require して作る） |
 | V7 | 置き換え漏れ | `__PCI_BUILD_ID__` が残っていない |
 
-`verifyDist(outDir)` は加えて、manifest が JSON として読めて `start_url` と `scope` が `./`、アイコン3つが存在すること、`sw.js` があるなら `importScripts` と `https?://` と `__PCI_CACHE_VERSION__` を含まないことを検査する。
+`verifyDist(outDir)` は加えて、manifest が JSON として読めて `start_url` と `scope` が `./`、アイコン4つが存在すること、`sw.js` があるなら `importScripts` と `https?://` と `__PCI_CACHE_VERSION__` を含まないことを検査する。
 
 出典の URL は画面に **文字として** 出す（`<a href>` にしない）。V6 を機械的に通すため、`data.js` と `knowledge.js` の URL は連結せず完全な文字列リテラルで書く。
 
@@ -773,7 +784,7 @@ DOM がないので、文字列と正規表現、および簡単なタグの対�
 | 3 | 計算モジュール | #1 | `src/js/calc.js`、`tests/calc.test.js` | `compute` が 3.5 の形の `Result` を返す。**臨床仕様 14 章の計算例 17 件をすべてテストに入れ、通る**（例ごとに1テスト、番号をテスト名に入れる）。加えて境界値: EEM がリストの径と等しい／最小径未満（提案なし＋W8）／最大径超（頭打ち＋W8）、内腔が最大径超（提案なし＋W8）、切り上げ幅 0.25 は W4 なし・0.26 は W4、W5、拡張限界と等しい NC 目安は W6 なし、汎用と Onyx は I3、マージンつきの長さ、W2、PB 49.9 / 50.0 の W3、W9、W10、E1〜E5、I1、I2、片方の参照部だけの面積狭窄率、LMT で `primary` が `null`・`lm` が4件、OPTIVUS の 28 mm の分岐、製品別の行が6件（カスタムありで7件）。全角・カンマ小数・空白の解析。でたらめな入力（`null`、欠けたキー、オブジェクト）で例外が出ない。同じ入力で同じ結果。`result.diagram` が 7.3 の形 | `/usr/local/bin/node --test tests/calc.test.js` | Fable | xhigh |
 | 4 | 図モジュール（長軸1枚＋断面3枚の SVG 生成） | なし | `src/js/diagram.js`、`tests/diagram.test.js` | 7.7 の受け入れ条件1〜6。7.8 の観点 1〜10 がテストにある | `/usr/local/bin/node --test tests/diagram.test.js` | Codex | high |
 | 5 | 保存モジュール | #1 | `src/js/store.js`、`tests/store.test.js` | 4.5 の API。キーが `pciAssistant.v1.settings` / `pciAssistant.v1.draft`。保存→読み込みで同じ値。壊れた JSON・型違い・未知のキー・長すぎる文字列・不正なカスタム製品で既定値に戻り例外が出ない。`storage` が `null` や例外を投げる偽物でも動く（`available === false`）。`clearDraft` 後は既定の入力。設定は消えない | `/usr/local/bin/node --test tests/store.test.js` | Fable | high |
-| 6 | ビルド・外部参照の検査・アイコン生成・manifest・確認用サーバ | なし | `scripts/build.js`、`scripts/make-icons.js`、`scripts/serve.js`、`src/pwa/manifest.webmanifest`、`tests/build.test.js` | 2.2 の流れと 2.3 の検査 V1〜V7。テストは一時フォルダ（`os.tmpdir()`）に小さな src を作って行う: 正常なら1ファイルにまとまり `<script src` と `<link rel="stylesheet"` が消える／埋め込んだ JS 中の `</script>` と CSS 中の `</style>` がエスケープされる／外部の `<script src="https://…">`・`<img src>`・`@import`・`url(http…)`・`fetch(`・許可リスト外の `href`・一覧にない URL 文字列がそれぞれ違反になる／許可リストの3つの参照と `serviceWorker.register('sw.js')` は通る／2回ビルドして同じ内容／`sw.js` がなくても成功し、あれば版が置き換わる。アイコン3つが正しい PNG（シグネチャと寸法 192・512・180）。manifest は `name`「PCIアシスタント」、`start_url` と `scope` が `./`、`display: standalone`、`lang: ja`。`serve.js` は `/` と `/index.html` に同じ内容を返し、`.webmanifest` に `application/manifest+json` を付ける。npm の依存なし | `/usr/local/bin/node --test tests/build.test.js` | Fable | high |
+| 6 | ビルド・外部参照の検査・アイコン生成・manifest・確認用サーバ | なし | `scripts/build.js`、`scripts/make-icons.js`、`scripts/serve.js`、`src/pwa/manifest.webmanifest`、`tests/build.test.js` | 2.2 の流れと 2.3 の検査 V1〜V7。テストは一時フォルダ（`os.tmpdir()`）に小さな src を作って行う: 正常なら1ファイルにまとまり `<script src` と `<link rel="stylesheet"` が消える／埋め込んだ JS 中の `</script>` と CSS 中の `</style>` がエスケープされる／外部の `<script src="https://…">`・`<img src>`・`@import`・`url(http…)`・`fetch(`・許可リスト外の `href`・一覧にない URL 文字列がそれぞれ違反になる／許可リストの3つの参照と `serviceWorker.register('sw.js')` は通る／2回ビルドして同じ内容／`sw.js` がなくても成功し、あれば版が置き換わる。アイコン4つが正しい PNG（シグネチャ、寸法 192・512・180・512、8 ビット RGB）。maskable 版は安全領域の外が地色。manifest は `name`「PCIアシスタント」、`start_url` と `scope` が `./`、`display: standalone`、`lang: ja`。`serve.js` は `/` と `/index.html` に同じ内容を返し、`.webmanifest` に `application/manifest+json` を付ける。npm の依存なし | `/usr/local/bin/node --test tests/build.test.js` | Fable | high |
 | 7 | 画面（骨組み・CSS・UI 制御） | #1 #2 #3 #4 #5 #6 | `src/index.html`、`src/css/app.css`、`src/js/ui.js`、`tests/dist.test.js` | 5章のフローと 6章の画面がすべて動く。`/usr/local/bin/node scripts/build.js` が成功し `dist/index.html` が file:// で動く（白画面にならず、コンソールにエラーなし）。`tests/dist.test.js`: 一時フォルダへの本番ビルドが検査を通る／免責文と「AI 下書き・臨床未監修」が含まれる／数値欄 20 個すべてに `inputmode="decimal"`／`type="module"` と `<a href="http` がない／`data.js` と `knowledge.js` の `refs` がすべて `SOURCES` にある。ブラウザ確認: 幅 360・390・430 px で横スクロールなし、14章の例 1・9・12・13 を入力して同じ結果と図が出る、再読み込みで入力が残る、「新規入力」で消える、カスタム製品名に `<b>` を入れても文字として出る | `/usr/local/bin/node scripts/build.js && /usr/local/bin/node --test "tests/*.test.js"` | Fable | high |
 | 8 | Service Worker（最後） | #6 #7 | `src/pwa/sw.js`、`tests/sw.test.js` | ネットワーク優先・失敗したらキャッシュ。キャッシュ名は `pci-assistant-` ＋ 版（`__PCI_CACHE_VERSION__`）。同一オリジンの GET だけ扱う。`/`（末尾がスラッシュ）と `/index.html` とナビゲーション要求を同じ1つのエントリとして保存・返却する。`install` で入口・manifest・アイコンを取り込み `skipWaiting`、`activate` で名前の違う古い `pci-assistant-` キャッシュを消して `clients.claim`。テストは `vm` で `sw.js` を読み、偽の `self`・`caches`・`fetch` で検査: 通信成功時は新しい応答を返してキャッシュを更新／通信失敗時はキャッシュを返す／`/` で保存したものが `/index.html` でも返る／古いキャッシュが消える／他オリジン・POST は触らない。`dist/sw.js` に `__PCI_CACHE_VERSION__` が残らない。file:// では登録されない | `/usr/local/bin/node scripts/build.js && /usr/local/bin/node --test "tests/*.test.js"` | Fable | high |
 

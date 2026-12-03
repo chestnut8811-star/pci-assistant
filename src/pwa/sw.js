@@ -14,7 +14,14 @@
 var CACHE_PREFIX = 'pci-assistant-';
 var VERSION = '__PCI_CACHE_VERSION__';
 var ENTRY = 'index.html';
-var PRECACHE = ['index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+var PRECACHE = [
+  'index.html',
+  'manifest.webmanifest',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/apple-touch-icon.png',
+  'icons/icon-maskable-512.png'
+];
 
 function scopeUrl() {
   if (self.registration && self.registration.scope) return self.registration.scope;

@@ -47,7 +47,12 @@ const FORBIDDEN_WORDS = [
   { label: 'import(', re: /\bimport\s*\(/g }
 ];
 // verifyDist: 存在を確かめるアイコン
-const ICON_FILES = ['icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const ICON_FILES = [
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/apple-touch-icon.png',
+  'icons/icon-maskable-512.png'
+];
 const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 // ───────────────────────── 共通の小道具 ─────────────────────────

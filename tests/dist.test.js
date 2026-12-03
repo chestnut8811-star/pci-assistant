@@ -29,7 +29,9 @@ test('本番ビルドが外部参照ゼロの検査を通り、1ファイルに�
     assert.ok(!html.includes('__PCI_BUILD_ID__'), 'ビルド ID が置き換わっている');
     assert.ok(html.includes('data-build="' + result.buildId + '"'));
     assert.deepEqual(build.verifyDist(out, { srcDir: SRC }), [], '配布フォルダ全体の検査');
-    for (const f of ['manifest.webmanifest', 'sw.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png']) {
+    const files = ['manifest.webmanifest', 'sw.js', 'icons/icon-192.png', 'icons/icon-512.png',
+      'icons/apple-touch-icon.png', 'icons/icon-maskable-512.png'];
+    for (const f of files) {
       assert.ok(fs.existsSync(path.join(out, f)), f);
     }
   } finally {

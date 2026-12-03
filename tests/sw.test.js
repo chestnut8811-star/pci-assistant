@@ -100,7 +100,9 @@ test('install: 入口・manifest・アイコンを取り込み、skipWaiting す
   await runLifecycle(sw, 'install');
   const store = sw.caches.stores.get(CNAME);
   assert.ok(store, 'キャッシュ名は pci-assistant-<置き場所>-<版>');
-  for (const p of ['index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png']) {
+  const precache = ['index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
+    'icons/apple-touch-icon.png', 'icons/icon-maskable-512.png'];
+  for (const p of precache) {
     assert.ok(store.has(SCOPE + p), p);
   }
   assert.equal(sw.calls.skipWaiting, 1);
@@ -120,6 +122,16 @@ test('install: 入口ページを保存できなければインストールを�
   const sw = loadSw({ handler: (url) => (url === SCOPE + 'index.html' ? new Response('down', { status: 503 }) : new Response('net:' + url)) });
   await assert.rejects(runLifecycle(sw, 'install'));
   assert.equal(sw.calls.skipWaiting, 0);
+});
+
+test('install: maskable アイコンを取得できなくても入口ページを保存する', async () => {
+  const icon = SCOPE + 'icons/icon-maskable-512.png';
+  const sw = loadSw({ handler: (url) => (url === icon ? new Response('missing', { status: 404 }) : new Response('net:' + url)) });
+  await runLifecycle(sw, 'install');
+  const store = sw.caches.stores.get(CNAME);
+  assert.ok(store.has(SCOPE + 'index.html'));
+  assert.ok(!store.has(icon));
+  assert.equal(sw.calls.skipWaiting, 1);
 });
 
 test('activate: 同じ置き場所の古い版だけを消し、別の置き場所・ほかのアプリのキャッシュは残す', async () => {
