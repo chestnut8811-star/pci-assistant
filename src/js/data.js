@@ -47,10 +47,12 @@
 
   // 4章 NC バルーン径のリスト（2.00〜4.00 を 0.25 刻み、続けて 4.50 / 5.00 / 5.50 / 6.00）
   var NC_DIAMETERS = [2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75, 4, 4.5, 5, 5.5, 6];
-  // 出典: 02_デバイス情報.md 5節（NC イマージのコンプライアンスチャートの径の列）・7節
+  // 出典: 02_デバイス情報.md 5節（NC TREK NEO の国内製品ページのコンプライアンスチャートの径の列）・7節。
+  // 使用目的（ステント留置時の後拡張。径の制限なし）は添文。2026-12-04 に NC イマージから替えた
+  // （NC イマージは使用目的で、ステント留置時の後拡張を 2.0〜5.0 mm 径のモデルに限る）
   var NC_SOURCE = {
-    label: 'NC イマージ 添文 300500_22600BZX00533000_A_01_03（2017年6月 第2版）',
-    url: 'https://www.pmda.go.jp/PmdaSearch/kikiDetail/ResultDataSetPDF/300500_22600BZX00533000_A_01_03'
+    label: 'NC TREK NEO 国内製品ページのコンプライアンスチャート、添文 381005_22300BZX00272000_B_01_02（2022年9月 第1版）',
+    url: 'https://www.cardiovascular.abbott/jp/ja/hcp/products/coronary/nc-trek-neo-coronary-dilatation-catheter.html'
   };
 
   // 入力チェックと判定の閾値（単位は mm・mm²・%）
@@ -185,18 +187,19 @@
       name: 'Resolute Onyx / Onyx Frontier',
       maker: '日本メドトロニック',
       sizes: [
-        { d: 2.25, lengths: [8, 12, 15, 18, 22, 26, 30, 34, 38], limit: null },
-        { d: 2.5, lengths: [8, 12, 15, 18, 22, 26, 30, 34, 38], limit: null },
-        { d: 2.75, lengths: [8, 12, 15, 18, 22, 26, 30, 34, 38], limit: null },
-        { d: 3, lengths: [8, 12, 15, 18, 22, 26, 30, 34, 38], limit: null },
-        { d: 3.5, lengths: [8, 12, 15, 18, 22, 26, 30, 34, 38], limit: null },
-        { d: 4, lengths: [8, 12, 15, 18, 22, 26, 30, 34, 38], limit: null }
+        // 拡張限界は添文の表4「拡張限度」（2026-12-04 訂正。以前は全径 null）
+        { d: 2.25, lengths: [8, 12, 15, 18, 22, 26, 30, 34, 38], limit: 3.5 },
+        { d: 2.5, lengths: [8, 12, 15, 18, 22, 26, 30, 34, 38], limit: 3.5 },
+        { d: 2.75, lengths: [8, 12, 15, 18, 22, 26, 30, 34, 38], limit: 4 },
+        { d: 3, lengths: [8, 12, 15, 18, 22, 26, 30, 34, 38], limit: 4 },
+        { d: 3.5, lengths: [8, 12, 15, 18, 22, 26, 30, 34, 38], limit: 5 },
+        { d: 4, lengths: [8, 12, 15, 18, 22, 26, 30, 34, 38], limit: 5 }
       ],
       confidence: '確定',
-      confidenceNote: 'サイズ',
+      confidenceNote: null,
       sources: [
         {
-          label: '添文 530366_22900BZX00186000_A_01_05（2023年12月 第5版）表1',
+          label: '添文 530366_22900BZX00186000_A_01_05（2023年12月 第5版）表1・表4',
           url: 'https://www.pmda.go.jp/PmdaSearch/kikiDetail/ResultDataSetPDF/530366_22900BZX00186000_A_01_05'
         }
       ],

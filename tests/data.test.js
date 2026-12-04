@@ -112,9 +112,9 @@ test('汎用の径と NC バルーン径のリスト（7.1・4章）', () => {
   assert.deepEqual(data.NC_DIAMETERS, expected);
   assert.equal(data.NC_DIAMETERS.length, 13);
   assert.ok(spec.includes('2.00〜4.00 mm を 0.25 mm 刻み、続けて 4.50 / 5.00 / 5.50 / 6.00 mm'));
-  // 02_デバイス情報.md 5節の NC イマージの径の列と一致
-  const row = deviceDoc.split('\n').find((l) => l.startsWith('| NC イマージ'));
-  assert.ok(row, 'デバイス情報に NC イマージの行がある');
+  // 02_デバイス情報.md 5節の NC TREK NEO の径の列と一致（2026-12-04 に NC イマージから替えた。径の値は同じ）
+  const row = deviceDoc.split('\n').find((l) => l.startsWith('| NC TREK NEO'));
+  assert.ok(row, 'デバイス情報に NC TREK NEO の行がある');
   const listed = row.split('|')[2].replace(/（.*$/, '').split('/').map((t) => Number(t.trim()));
   assert.deepEqual(data.NC_DIAMETERS, listed);
 });
@@ -189,11 +189,10 @@ test('製品表の要所（設計書 10章 #1 の確認項目）', () => {
   assert.deepEqual(product('synergy-megatron').sizes.map((s) => s.d), [3.5, 4, 4.5, 5]);
   product('synergy-megatron').sizes.forEach((s) => assert.equal(s.limit, 6));
   assert.deepEqual(size('synergy-megatron', 5).lengths, [12, 16]);
-  // Onyx: 拡張限界は全径 null、長さは全径同じ
-  product('resolute-onyx').sizes.forEach((s) => {
-    assert.equal(s.limit, null);
-    assert.deepEqual(s.lengths, [8, 12, 15, 18, 22, 26, 30, 34, 38]);
-  });
+  // Onyx: 拡張限界は添文の表4（2.25・2.50 → 3.50、2.75・3.00 → 4.00、3.50・4.00 → 5.00。2026-12-04 訂正。以前は全径 null）、長さは全径同じ
+  assert.deepEqual(product('resolute-onyx').sizes.map((s) => [s.d, s.limit]),
+    [[2.25, 3.5], [2.5, 3.5], [2.75, 4], [3, 4], [3.5, 5], [4, 5]]);
+  product('resolute-onyx').sizes.forEach((s) => assert.deepEqual(s.lengths, [8, 12, 15, 18, 22, 26, 30, 34, 38]));
   // Nagomi: 2.75 は 4.30、2.25 に 44・50 がない
   assert.equal(size('ultimaster-nagomi', 2.75).limit, 4.3);
   assert.equal(size('ultimaster-nagomi', 2.5).limit, 3.5);
@@ -232,7 +231,11 @@ test('PMDA の URL はすべて 02_デバイス情報.md 7節に載っている�
     withUrl += 1;
     assert.ok(listed.includes(s.url), '7節に載っている URL: ' + s.url);
     if (!s.url.startsWith('https://www.pmda.go.jp/')) {
-      // PMDA 以外はメーカーの国内製品ページだけ（2026-12-02 追加。SYNERGY XD）
+      // PMDA 以外はメーカーの国内製品ページだけ（2026-12-02 追加の SYNERGY XD と、2026-12-04 追加の NC TREK NEO）
+      if (s === data.NC_SOURCE) {
+        assert.equal(s.url, 'https://www.cardiovascular.abbott/jp/ja/hcp/products/coronary/nc-trek-neo-coronary-dilatation-catheter.html');
+        return;
+      }
       assert.equal(s.url, 'https://www.bostonscientific.com/jp-JP/products/stent/SynergyXD.html');
       assert.equal(s.label, '国内製品ページの表');
       return;
@@ -241,19 +244,25 @@ test('PMDA の URL はすべて 02_デバイス情報.md 7節に載っている�
     const id = s.url.split('/').pop();
     assert.ok(s.label.includes(id), '出典の表記に添文番号 ' + id + ' がある: ' + s.label);
   });
-  assert.equal(withUrl, 9);   // XIENCE 2・SYNERGY XD 2（添文・製品ページ）・MEGATRON・Onyx・Nagomi・Orsiro・NC イマージ
+  assert.equal(withUrl, 9);   // XIENCE 2・SYNERGY XD 2（添文・製品ページ）・MEGATRON・Onyx・Nagomi・Orsiro・NC TREK NEO（製品ページ）
   // 各製品に PMDA の URL が少なくとも1つ
   data.PRODUCTS.forEach((p) => assert.ok(p.sources.some((s) => s.url !== null), p.id));
   // URL は連結せず完全な文字列リテラルで書かれている（ビルドの検査 V6 用）
   entries.filter((s) => s.url).forEach((s) => assert.ok(source.includes("'" + s.url + "'"), s.url));
 });
 
-test('NC バルーン径の出典は NC イマージの添文（デバイス情報 5節・7節）', () => {
-  assert.equal(data.NC_SOURCE.url, 'https://www.pmda.go.jp/PmdaSearch/kikiDetail/ResultDataSetPDF/300500_22600BZX00533000_A_01_03');
-  assert.ok(deviceDoc.includes('- NC イマージ ' + data.NC_SOURCE.url));
-  assert.ok(deviceDoc.includes('`300500_22600BZX00533000_A_01_03`、2017年6月 第2版'));
-  assert.ok(data.NC_SOURCE.label.includes('NC イマージ'));
-  assert.ok(data.NC_SOURCE.label.includes('300500_22600BZX00533000_A_01_03（2017年6月 第2版）'));
+test('NC バルーン径の出典は NC TREK NEO の国内製品ページと添文（デバイス情報 5節・7節。2026-12-04 に NC イマージから変更）', () => {
+  // 径の列は国内製品ページのコンプライアンスチャート、ステント留置時の後拡張に使えることは添文の使用目的
+  assert.equal(data.NC_SOURCE.url, 'https://www.cardiovascular.abbott/jp/ja/hcp/products/coronary/nc-trek-neo-coronary-dilatation-catheter.html');
+  assert.ok(deviceDoc.includes('- Abbott NC TREK NEO 国内製品ページ（コンプライアンスチャート・カタログ番号の表。2026-12-03 確認） ' + data.NC_SOURCE.url));
+  assert.ok(deviceDoc.includes('`381005_22300BZX00272000_B_01_02`、2022年9月 第1版'));
+  assert.ok(deviceDoc.includes('- NC TREK NEO（販売名 NC TREK PTCAバルーンカテーテル） https://www.pmda.go.jp/PmdaSearch/kikiDetail/ResultDataSetPDF/381005_22300BZX00272000_B_01_02'));
+  assert.ok(data.NC_SOURCE.label.startsWith('NC TREK NEO 国内製品ページのコンプライアンスチャート'));
+  assert.ok(data.NC_SOURCE.label.includes('381005_22300BZX00272000_B_01_02（2022年9月 第1版）'));
+  assert.ok(!data.NC_SOURCE.label.includes('NC イマージ'));
+  // 臨床仕様 4章の出典の印も NC TREK NEO
+  assert.ok(spec.includes('[D: NC TREK NEO の国内製品ページのコンプライアンスチャートの径の列]'));
+  assert.ok(!spec.includes('[D: NC イマージ'));
 });
 
 // ---- 閾値・文言 --------------------------------------------------------
@@ -647,8 +656,8 @@ test('ブラウザ（classic script）では window.PCI.data に登録される'
 
 // ---- 出典の番号 --------------------------------------------------------
 
-test('refs と文中の [S番号] は、すべて出典一覧（設計書 4.2 の 20 件）にある番号', () => {
-  const known = ['S1', 'S4', 'S5', 'S6', 'S8', 'S10', 'S11', 'S12', 'S13', 'S14', 'S15', 'S16', 'S17', 'S18', 'S22', 'S23', 'S25', 'S28', 'S29', 'S30'];
+test('refs と文中の [S番号] は、すべて出典一覧（設計書 4.2 の 21 件）にある番号', () => {
+  const known = ['S1', 'S4', 'S5', 'S6', 'S8', 'S10', 'S11', 'S12', 'S13', 'S14', 'S15', 'S16', 'S17', 'S18', 'S22', 'S23', 'S25', 'S28', 'S29', 'S30', 'S33'];
   const refs = [];
   const tags = [];
   (function walk(value, key) {

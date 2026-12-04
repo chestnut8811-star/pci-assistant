@@ -44,8 +44,9 @@
       items: [
         { lead: 'EEM 基準（本アプリの既定）', text: '遠位参照部の平均 EEM 径を、使えるステント径へ切り下げる（通常 0.25 mm 刻み）[S4][S6]。EEM が約180°しか見えないときは1方向の径でもよい [S4]。' },
         { lead: '内腔基準', text: 'EEM が見えないときは、遠位参照部の平均内腔径を次のステント径へ切り上げる（0〜0.25 mm）[S4][S6]。' },
+        { lead: null, text: '平均内腔径がステント径と等しいとき: EAPCI 2018 の切り上げ幅は 0〜0.25 mm で、0 mm（その径のまま）を含む。本アプリはその径を選ぶ [S4]。ILUMIEN IV（OCT 試験）の試験計画書は、等しいときも一つ大きい径にする [S33]。' },
         { lead: null, text: '近位・中間部は、遠位参照で径を決めたあと後拡張で合わせるのが実用的とされる [S4]。ただし径が大きく変わる長い病変（例: LAD 中部〜LM）は例外になりうる [S4]。' },
-        { lead: null, text: '保守的な順に: 最小の参照内腔 → 平均参照内腔 → 最大参照内腔 → 最小の参照 EEM → （IVUS のみ）MLA 部位の media-to-media（mid-wall）[S4]。' },
+        { lead: null, text: '保守的な順に: 最小の参照内腔 → 平均参照内腔 → 最大参照内腔 → （IVUS のみ）参照部の平均 mid-wall → 最小の参照 EEM → （IVUS のみ）MLA 部位の media-to-media [S4]。EAPCI 2018 は、本文では MLA 部位の media-to-media を mid-wall とも呼び、図では参照部の平均を mid-wall と呼んでいる [S4]。' },
         { lead: null, text: '本アプリでは計算しない方法: EEM から 0.5 mm 以上切り下げる慣行 [S15]（確度 中）、ULTIMATE 試験の 0.8×EEM または内腔 1:1 [S14]（確度 中・二次情報）、mid-wall（計算式を明記した一次資料が見つからず要確認）。' },
         { lead: null, text: '平均径の求め方: EAPCI 2018 は直交2方向の EEM 径の平均を使う [S4]。本アプリは最小径と最大径の平均で代用する（要確認）。面積から換算した等価円径をステント径に使う根拠は見つかっていない（要確認）。' },
         { lead: null, text: 'EAPCI 2018 の例示（3.76 → 3.5 mm）は 0.25 mm 刻みの切り下げ（3.75 mm）と合わない。本アプリは「選んだ製品にある径へ切り下げ」で実装している。' }
@@ -309,6 +310,17 @@
       ],
       note: null,
       checked: '書誌と学会報道のみ'
+    },
+    // 2026-12-04 追加（12.4 の内腔基準の補足）
+    {
+      id: 'S33',
+      short: 'ILUMIEN IV（試験計画書）',
+      citation: 'ILUMIEN IV: OPTIMAL PCI. Clinical Investigation Plan（2022-10-06）6.5.3.4〜6.5.3.5.',
+      urls: [
+        'https://cdn.clinicaltrials.gov/large-docs/77/NCT03507777/Prot_000.pdf'
+      ],
+      note: null,
+      checked: '全文を入手（6.5.3.4〜6.5.3.5 を確認）'
     }
   ];
 

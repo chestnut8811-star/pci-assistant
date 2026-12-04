@@ -10,12 +10,12 @@ const SRC_PATH = path.join(ROOT, 'src', 'js', 'knowledge.js');
 const knowledge = require(SRC_PATH);
 const srcText = fs.readFileSync(SRC_PATH, 'utf8');
 
-const EXPECTED_IDS = ['S1', 'S4', 'S5', 'S6', 'S8', 'S10', 'S11', 'S12', 'S13', 'S14', 'S15', 'S16', 'S17', 'S18', 'S22', 'S23', 'S25', 'S28', 'S29', 'S30'];
+const EXPECTED_IDS = ['S1', 'S4', 'S5', 'S6', 'S8', 'S10', 'S11', 'S12', 'S13', 'S14', 'S15', 'S16', 'S17', 'S18', 'S22', 'S23', 'S25', 'S28', 'S29', 'S30', 'S33'];   // S33 は 2026-12-04 追加
 const EXPECTED_SHORT = {
   S1: 'CVIT 2025 IVUS コンセンサス', S4: 'EAPCI 2018', S5: 'EAPCI・EBC LM コンセンサス 2026', S6: 'ILUMIEN IV（デザイン論文）',
   S8: 'EBC 第16回コンセンサス', S10: 'ULTIMATE', S11: 'IVUS-ACS', S12: 'OPTIVUS-Complex PCI', S13: 'RENOVATE-COMPLEX-PCI',
   S14: 'Kim 2024（JACC Asia）', S15: 'Lee 2022（JAHA）', S16: 'Kang 2011', S17: 'Kang 2013', S18: 'Morino 2010', S22: 'CVIT ACS 2026',
-  S23: 'JCS/JSCVS 2018', S25: 'ESC 2024 CCS', S28: 'IVUS-CHIP', S29: 'OPTIMAL', S30: 'DKCRUSH VIII'
+  S23: 'JCS/JSCVS 2018', S25: 'ESC 2024 CCS', S28: 'IVUS-CHIP', S29: 'OPTIMAL', S30: 'DKCRUSH VIII', S33: 'ILUMIEN IV（試験計画書）'
 };
 const URL_RE = /https?:\/\/[^\s"'<>\\)]+/g; // 設計書 2.3 V6 と同じ拾い方
 
@@ -92,8 +92,8 @@ test('太字の見出し語は lead に入る（12.4 の2項目）', () => {
   assert.deepEqual(leads, ['12.4 EEM 基準（本アプリの既定）', '12.4 内腔基準']);
 });
 
-test('SOURCES は 20 件で、ID と short が設計書 4.2 の一覧どおり', () => {
-  assert.equal(knowledge.SOURCES.length, 20);
+test('SOURCES は 21 件で、ID と short が設計書 4.2 の一覧どおり', () => {
+  assert.equal(knowledge.SOURCES.length, 21);
   assert.deepEqual(knowledge.SOURCES.map((s) => s.id), EXPECTED_IDS);
   for (const s of knowledge.SOURCES) {
     assert.deepEqual(Object.keys(s).sort(), ['checked', 'citation', 'id', 'note', 'short', 'urls']);

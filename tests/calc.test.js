@@ -565,21 +565,32 @@ test('拡張限界と等しい NC 目安は W6 なし、超えたら W6', () => 
   // Orsiro 3.00 の拡張限界は 4.0
   const orsiro = run(Object.assign({ 'prox.eem.min': '4.60', 'prox.eem.max': '4.60' }, DIST_EEM_320), { productId: 'orsiro-mission' });
   assert.equal(one(orsiro, 'W6').text, '近位部の後拡張の目安 4.50 mm が、Orsiro Mission 3.00 mm の拡張限界 4.00 mm（添付文書）を超えます');
+  // Resolute Onyx 3.00 の拡張限界は 4.00（添文の表4。2026-12-04 に I3 から W6 の照合へ）
+  const onyxEq = run(Object.assign({ 'prox.eem.min': '4.00', 'prox.eem.max': '4.00' }, DIST_EEM_320), { productId: 'resolute-onyx' });
+  assert.equal(onyxEq.proposal.diameter.value, 3);
+  assert.equal(onyxEq.proposal.limit, 4);
+  assert.equal(onyxEq.nc.limitCheck, 'ok');
+  assert.ok(!has(onyxEq, 'W6') && !has(onyxEq, 'I3'));
+  const onyx = run(Object.assign({ 'prox.eem.min': '5.00', 'prox.eem.max': '5.00' }, DIST_EEM_320), { productId: 'resolute-onyx' });
+  assert.equal(onyx.nc.limitCheck, 'exceed');
+  assert.ok(!has(onyx, 'I3'));
+  assert.equal(one(onyx, 'W6').text, '近位部の後拡張の目安 5.00 mm が、Resolute Onyx / Onyx Frontier 3.00 mm の拡張限界 4.00 mm（添付文書）を超えます');
 });
 
-test('I3: 径の提案があり拡張限界が不明のとき（汎用・Resolute Onyx・カスタムで未入力）に1件', () => {
+test('I3: 径の提案があり拡張限界が不明のとき（汎用・カスタムで未入力）に1件', () => {
   const generic = run(DIST_EEM_320);
   assert.equal(generic.proposal.limit, null);
   assert.equal(generic.nc.limitCheck, 'unknown');
   assert.equal(one(generic, 'I3').text, '拡張限界は製品の添付文書で確認してください');
-  const onyx = run(Object.assign({ 'prox.eem.min': '5.00', 'prox.eem.max': '5.00' }, DIST_EEM_320), { productId: 'resolute-onyx' });
-  assert.equal(onyx.nc.limitCheck, 'unknown');
-  assert.ok(has(onyx, 'I3') && !has(onyx, 'W6'));
+  // プリセットの6製品は、どの径にも拡張限界がある（2026-12-04 に Onyx が入って I3 は出なくなった）
+  data.PRODUCTS.forEach((p) => p.sizes.forEach((s) => assert.equal(typeof s.limit, 'number', p.id + ' ' + s.d)));
   const custom = data.normalizeCustomProduct({ name: '院内', diameters: '3.0 3.5', lengths: '18', limits: { '3.5': '4.5' } }).product;
   const c = run(DIST_EEM_320, { productId: 'custom', custom });
   assert.equal(c.product.kind, 'custom');
   assert.equal(c.proposal.diameter.value, 3);
   assert.ok(has(c, 'I3'));
+  // 製品別の行でも、拡張限界のない径は「不明」
+  assert.deepEqual([c.products[6].id, c.products[6].limit, c.products[6].ncCheck, c.products[6].ncCheckLabel], ['custom', null, 'unknown', '不明']);
   const c2 = run({ 'dist.eem.min': '3.60', 'dist.eem.max': '3.60' }, { productId: 'custom', custom });
   assert.equal(c2.proposal.limit, 4.5);
   assert.ok(!has(c2, 'I3'));
@@ -1007,7 +1018,7 @@ test('製品別の行は 6 件。各製品の径リストで同じ規則を使�
   assert.deepEqual([xd.diameter, xd.length, xd.limit, xd.ncCheckLabel], [3, 20, 4.25, '○']);
   assert.deepEqual([megatron.diameter, megatron.diameterStatus, megatron.length, megatron.lengthStatus, megatron.limit, megatron.ncCheckLabel],
     [null, 'none', null, 'none', null, '—']);   // 3.30 < 3.50（MEGATRON の最小径）
-  assert.deepEqual([onyx.diameter, onyx.length, onyx.limit, onyx.ncCheck, onyx.ncCheckLabel], [3, 22, null, 'unknown', '不明']);
+  assert.deepEqual([onyx.diameter, onyx.length, onyx.limit, onyx.ncCheck, onyx.ncCheckLabel], [3, 22, 4, 'ok', '○']);   // 4.00 = 拡張限界 4.00（2026-12-04 訂正）
   assert.deepEqual([nagomi.diameter, nagomi.length, nagomi.maxLength, nagomi.limit, nagomi.ncCheckLabel], [3, 21, 50, 4.3, '○']);
   assert.deepEqual([orsiro.diameter, orsiro.length, orsiro.limit, orsiro.ncCheckLabel], [3, 22, 4, '○']);
   // 汎用の提案は汎用のリスト（3.25 がない）
@@ -1023,7 +1034,7 @@ test('製品別の行: 選択中の製品は selected、頭打ち・長さなし
   assert.equal(byId('ultimaster-nagomi').lengthStatus, 'no-fit');   // 4.00 は 38 mm まで
   assert.equal(byId('ultimaster-nagomi').maxLength, 38);
   assert.equal(byId('ultimaster-nagomi').ncCheckLabel, '—');        // 近位の値がない
-  assert.equal(byId('resolute-onyx').ncCheckLabel, '不明');
+  assert.equal(byId('resolute-onyx').ncCheckLabel, '—');            // 近位の値がない（2026-12-04 に拡張限界が入る前は「不明」）
   assert.equal(byId('xience-skypoint').diameter, 4);
   assert.equal(byId('xience-skypoint').diameterStatus, 'ok');       // XIENCE は 4.50 があるので頭打ちではない
   assert.equal(byId('xience-skypoint').length, 48);

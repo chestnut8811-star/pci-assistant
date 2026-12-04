@@ -323,7 +323,7 @@ SourceInfo = { label: string, refs: string[], confidence: '高' | '中' | '低' 
 | `SITE_LABELS` `BOUNDARY_LABELS` `ITEM_LABELS` | `{prox:'近位参照部', mla:'MLA 部位', dist:'遠位参照部'}`、`{lumen:'内腔', eem:'EEM'}`、`{area:'面積', min:'最小径', max:'最大径'}` |
 | `VESSELS` | `[{id:'RCA',segments:['1','2','3','4']},{id:'LMT',segments:['5']},{id:'LAD',segments:['6'…'10']},{id:'LCx',segments:['11'…'15']}]`（1.1） |
 | `GENERIC_DIAMETERS` | `[2.25, 2.5, 2.75, 3, 3.5, 4]`（7.1） |
-| `NC_DIAMETERS` / `NC_SOURCE` | `[2, 2.25, …, 4, 4.5, 5, 5.5, 6]`（4章）と、その出典（NC イマージの添文番号・版・PMDA の URL。`02_デバイス情報.md` 5節・7節） |
+| `NC_DIAMETERS` / `NC_SOURCE` | `[2, 2.25, …, 4, 4.5, 5, 5.5, 6]`（4章）と、その出典（NC TREK NEO の国内製品ページのコンプライアンスチャートと添文番号・版、製品ページの URL。`02_デバイス情報.md` 5節・7節。2026-12-04 に NC イマージから変更。16章） |
 | `LIMITS` | 入力チェックと判定の閾値: 径 1.0〜7.0、面積 0.5〜40、L 150（W1）、PB 50（W3）、切り上げ幅 0.25（W4）、MSA 5.5・0.8（9.1）、0.9（ULTIMATE）、28（OPTIVUS）、マージン上限 10 |
 | `PRODUCTS` | プリセット6製品の `Product`（7.2〜7.7、この順） |
 | `GENERIC_PRODUCT` | 汎用の `Product` |
@@ -341,9 +341,9 @@ SourceInfo = { label: string, refs: string[], confidence: '高' | '中' | '低' 
 | 名前 | 内容 |
 |---|---|
 | `SECTIONS` | 臨床仕様 12.1〜12.9 の9節。`[{ id: '12.1', title: 'このアプリの考え方', items: [{ lead: string|null, text: string }] }]`。`lead` は太字の見出し語（例「EEM 基準（本アプリの既定）」）で、元の文は `lead + ': ' + text`（`lead` がなければ `text`）で復元できること。本文は一字一句そのまま、`[S4]` `[D]` の印も残す |
-| `SOURCES` | 13章の 20 件（S1 S4 S5 S6 S8 S10 S11 S12 S13 S14 S15 S16 S17 S18 S22 S23 S25 S28 S29 S30）。`[{ id: 'S1', short: string, citation: string, urls: string[], note: string|null }]`。`citation`・`urls`・注記（「原文は入手できず」等）は `docs/research/01_IVUSサイジング基準.md` の出典一覧から写す |
+| `SOURCES` | 13章の 21 件（S1 S4 S5 S6 S8 S10 S11 S12 S13 S14 S15 S16 S17 S18 S22 S23 S25 S28 S29 S30 S33。S33 は 2026-12-04 追加）。`[{ id: 'S1', short: string, citation: string, urls: string[], note: string|null }]`。`citation`・`urls`・注記（「原文は入手できず」等）は `docs/research/01_IVUSサイジング基準.md` の出典一覧から写す |
 
-`short`（結果画面などで使う短い出典名）: S1 CVIT 2025 IVUS コンセンサス／S4 EAPCI 2018／S5 EAPCI・EBC LM コンセンサス 2026／S6 ILUMIEN IV（デザイン論文）／S8 EBC 第16回コンセンサス／S10 ULTIMATE／S11 IVUS-ACS／S12 OPTIVUS-Complex PCI／S13 RENOVATE-COMPLEX-PCI／S14 Kim 2024（JACC Asia）／S15 Lee 2022（JAHA）／S16 Kang 2011／S17 Kang 2013／S18 Morino 2010／S22 CVIT ACS 2026／S23 JCS/JSCVS 2018／S25 ESC 2024 CCS／S28 IVUS-CHIP／S29 OPTIMAL／S30 DKCRUSH VIII。
+`short`（結果画面などで使う短い出典名）: S1 CVIT 2025 IVUS コンセンサス／S4 EAPCI 2018／S5 EAPCI・EBC LM コンセンサス 2026／S6 ILUMIEN IV（デザイン論文）／S8 EBC 第16回コンセンサス／S10 ULTIMATE／S11 IVUS-ACS／S12 OPTIVUS-Complex PCI／S13 RENOVATE-COMPLEX-PCI／S14 Kim 2024（JACC Asia）／S15 Lee 2022（JAHA）／S16 Kang 2011／S17 Kang 2013／S18 Morino 2010／S22 CVIT ACS 2026／S23 JCS/JSCVS 2018／S25 ESC 2024 CCS／S28 IVUS-CHIP／S29 OPTIMAL／S30 DKCRUSH VIII／S33 ILUMIEN IV（試験計画書）。
 
 ### 4.3 `PCI.calc`（src/js/calc.js）
 
@@ -487,7 +487,7 @@ SourceInfo = { label: string, refs: string[], confidence: '高' | '中' | '低' 
 
 ### 6.4 知識画面（`#knowledge`）
 
-冒頭に「AI 下書き・臨床未監修」。`PCI.knowledge.SECTIONS` の9節を折りたたみで並べる（最初の節だけ開く）。本文中の `[S4]` などの印はそのまま出し、同じ画面の末尾の **出典一覧** と番号で対応させる。出典一覧は `SOURCES` の 20 件（番号・著者・誌名・年・URL。URL は文字として表示し、選択してコピーできる）と、製品の出典（7章の添付文書番号と版・PMDA の URL）、NC バルーン径のリストの出典。
+冒頭に「AI 下書き・臨床未監修」。`PCI.knowledge.SECTIONS` の9節を折りたたみで並べる（最初の節だけ開く）。本文中の `[S4]` などの印はそのまま出し、同じ画面の末尾の **出典一覧** と番号で対応させる。出典一覧は `SOURCES` の 21 件（番号・著者・誌名・年・URL。URL は文字として表示し、選択してコピーできる）と、製品の出典（7章の添付文書番号と版・PMDA の URL）、NC バルーン径のリストの出典。
 
 ### 6.5 設定画面（`#settings`）
 
@@ -769,7 +769,7 @@ DOM がないので、文字列と正規表現、および簡単なタグの対�
 | Q9 | 「内腔基準」を選んでいて、遠位の内腔がなく EEM だけあるとき | **確定**: EEM 基準へは切り替えず、提案なし。`reasonNone` は「内腔基準: 遠位参照部の内腔（径または面積）を入力してください」 |
 | Q10 | W8 の頭打ちのときの文言（2つの文の関係） | 「遠位参照部の EEM 径 {x} mm がラインナップ（{min}〜{max} mm）の範囲外です。ラインナップの最大径 {max} mm で頭打ちです」と続けて1件で出す |
 | Q11 | 5章（ステント長）の規則の確度が書かれていない（出典 [S6] は OCT 試験。同じ出典の4章は「中」） | **確定**: `RULES.length` の確度は「中」、`note` は「OCT 試験の方法を準用」。出典名は「ILUMIEN IV（OCT 試験）」 |
-| Q12 | NC バルーン径のリストの出典（NC イマージの添文）を出典一覧に載せるか（13章は「7章の製品」だけ） | 載せる（番号・版・PMDA の URL は `02_デバイス情報.md` にある） |
+| Q12 | NC バルーン径のリストの出典（NC イマージの添文）を出典一覧に載せるか（13章は「7章の製品」だけ） | 載せる（番号・版・PMDA の URL は `02_デバイス情報.md` にある）。2026-12-04 に出典を NC TREK NEO に変更（16章） |
 | Q13 | 入力エラー（E1・E2）の部位を図でどう出すか（10章は「未入力」だけ）。断面図の中の「模式図…」の文 | 図形を描かず「入力エラー」と出す。「模式図（縦横の縮尺は実寸と異なる）」は長軸の SVG の中と、図全体のキャプションに出す（断面の SVG は幅が足りないので `<desc>` に入れる） |
 | Q14 | カスタム製品の名前・長さが空のとき | 名前（1〜30 文字）、径・長さとも1つ以上を必須にする |
 | Q15 | W10・E2 の比較に、面積から換算した等価円径を含めるか | W10 は 2.2 の平均径（換算値を含む）で比べる。E2 は入力された径どうし（臨床仕様のとおり）だけ |
@@ -782,9 +782,9 @@ DOM がないので、文字列と正規表現、および簡単なタグの対�
 
 | # | タスク | 依存 | 対象ファイル | 受け入れ条件 | 検証コマンド | 実装担当 | 推論レベル |
 |---|--------|------|--------------|--------------|--------------|----------|------------|
-| 1 | 臨床データ（製品プリセット・NC 径・閾値・注意文テンプレート・規則と出典・補足文・拡張目標の文面） | なし | `src/js/data.js`、`tests/data.test.js` | 4.1 の名前がすべてある。製品6件が臨床仕様 7.2〜7.7 の表と一致（テスト: 製品ごとの径の数、XIENCE 2.25 に 48 がなく 2.50 にある、4.50 は 15・23 だけ、MEGATRON は 3.50〜5.00、Onyx の拡張限界は全径 `null`、Nagomi 2.75 は 4.30、Orsiro 3.50 は 5.0、SYNERGY XD の 2.25 に 8 がなく 3.00 にある 等）。`MESSAGES` に E1〜E5・W1〜W10・I1〜I3 の 18 件。PMDA の URL がすべて `02_デバイス情報.md` に載っている文字列。`normalizeCustomProduct` が 7.8 の規則どおり（範囲外・拡張限界 < 径を拒否、重複除去・昇順）。DOM に触れない | `/usr/local/bin/node --test tests/data.test.js` | Fable | high |
-| 2 | 知識画面の文面と出典一覧 | なし | `src/js/knowledge.js`、`tests/knowledge.test.js` | `SECTIONS` が 12.1〜12.9 の9節。テストが `docs/clinical-spec.md` の 12 章の各箇条書き（`- ` と `**` を除いた文）を読み、すべて `SECTIONS` に含まれることを確認する。`SOURCES` が 20 件で ID が 4.2 の一覧と一致、各 URL が `01_IVUSサイジング基準.md` に載っている文字列。本文中の `[S数字]` がすべて `SOURCES` にある | `/usr/local/bin/node --test tests/knowledge.test.js` | Fable | medium |
-| 3 | 計算モジュール | #1 | `src/js/calc.js`、`tests/calc.test.js` | `compute` が 3.5 の形の `Result` を返す。**臨床仕様 14 章の計算例 17 件をすべてテストに入れ、通る**（例ごとに1テスト、番号をテスト名に入れる）。加えて境界値: EEM がリストの径と等しい／最小径未満（提案なし＋W8）／最大径超（頭打ち＋W8）、内腔が最大径超（提案なし＋W8）、切り上げ幅 0.25 は W4 なし・0.26 は W4、W5、拡張限界と等しい NC 目安は W6 なし、汎用と Onyx は I3、マージンつきの長さ、W2、PB 49.9 / 50.0 の W3、W9、W10、E1〜E5、I1、I2、片方の参照部だけの面積狭窄率、LMT で `primary` が `null`・`lm` が4件、OPTIVUS の 28 mm の分岐、製品別の行が6件（カスタムありで7件）。全角・カンマ小数・空白の解析。でたらめな入力（`null`、欠けたキー、オブジェクト）で例外が出ない。同じ入力で同じ結果。`result.diagram` が 7.3 の形 | `/usr/local/bin/node --test tests/calc.test.js` | Fable | xhigh |
+| 1 | 臨床データ（製品プリセット・NC 径・閾値・注意文テンプレート・規則と出典・補足文・拡張目標の文面） | なし | `src/js/data.js`、`tests/data.test.js` | 4.1 の名前がすべてある。製品6件が臨床仕様 7.2〜7.7 の表と一致（テスト: 製品ごとの径の数、XIENCE 2.25 に 48 がなく 2.50 にある、4.50 は 15・23 だけ、MEGATRON は 3.50〜5.00、Onyx の拡張限界は全径 `null`（2026-12-04 に添文の表4の値へ訂正。16章）、Nagomi 2.75 は 4.30、Orsiro 3.50 は 5.0、SYNERGY XD の 2.25 に 8 がなく 3.00 にある 等）。`MESSAGES` に E1〜E5・W1〜W10・I1〜I3 の 18 件。PMDA の URL がすべて `02_デバイス情報.md` に載っている文字列。`normalizeCustomProduct` が 7.8 の規則どおり（範囲外・拡張限界 < 径を拒否、重複除去・昇順）。DOM に触れない | `/usr/local/bin/node --test tests/data.test.js` | Fable | high |
+| 2 | 知識画面の文面と出典一覧 | なし | `src/js/knowledge.js`、`tests/knowledge.test.js` | `SECTIONS` が 12.1〜12.9 の9節。テストが `docs/clinical-spec.md` の 12 章の各箇条書き（`- ` と `**` を除いた文）を読み、すべて `SECTIONS` に含まれることを確認する。`SOURCES` が 20 件（2026-12-04 に S33 を足して 21 件）で ID が 4.2 の一覧と一致、各 URL が `01_IVUSサイジング基準.md` に載っている文字列。本文中の `[S数字]` がすべて `SOURCES` にある | `/usr/local/bin/node --test tests/knowledge.test.js` | Fable | medium |
+| 3 | 計算モジュール | #1 | `src/js/calc.js`、`tests/calc.test.js` | `compute` が 3.5 の形の `Result` を返す。**臨床仕様 14 章の計算例 17 件をすべてテストに入れ、通る**（例ごとに1テスト、番号をテスト名に入れる）。加えて境界値: EEM がリストの径と等しい／最小径未満（提案なし＋W8）／最大径超（頭打ち＋W8）、内腔が最大径超（提案なし＋W8）、切り上げ幅 0.25 は W4 なし・0.26 は W4、W5、拡張限界と等しい NC 目安は W6 なし、汎用と Onyx は I3（2026-12-04 から Onyx は W6 の照合。I3 は汎用とカスタムの未入力だけ。16章）、マージンつきの長さ、W2、PB 49.9 / 50.0 の W3、W9、W10、E1〜E5、I1、I2、片方の参照部だけの面積狭窄率、LMT で `primary` が `null`・`lm` が4件、OPTIVUS の 28 mm の分岐、製品別の行が6件（カスタムありで7件）。全角・カンマ小数・空白の解析。でたらめな入力（`null`、欠けたキー、オブジェクト）で例外が出ない。同じ入力で同じ結果。`result.diagram` が 7.3 の形 | `/usr/local/bin/node --test tests/calc.test.js` | Fable | xhigh |
 | 4 | 図モジュール（長軸1枚＋断面3枚の SVG 生成） | なし | `src/js/diagram.js`、`tests/diagram.test.js` | 7.7 の受け入れ条件1〜6。7.8 の観点 1〜10 がテストにある | `/usr/local/bin/node --test tests/diagram.test.js` | Codex | high |
 | 5 | 保存モジュール | #1 | `src/js/store.js`、`tests/store.test.js` | 4.5 の API。キーが `pciAssistant.v1.settings` / `pciAssistant.v1.draft`。保存→読み込みで同じ値。壊れた JSON・型違い・未知のキー・長すぎる文字列・不正なカスタム製品で既定値に戻り例外が出ない。`storage` が `null` や例外を投げる偽物でも動く（`available === false`）。`clearDraft` 後は既定の入力。設定は消えない | `/usr/local/bin/node --test tests/store.test.js` | Fable | high |
 | 6 | ビルド・外部参照の検査・アイコン生成・manifest・確認用サーバ | なし | `scripts/build.js`、`scripts/make-icons.js`、`scripts/serve.js`、`src/pwa/manifest.webmanifest`、`tests/build.test.js` | 2.2 の流れと 2.3 の検査 V1〜V7。テストは一時フォルダ（`os.tmpdir()`）に小さな src を作って行う: 正常なら1ファイルにまとまり `<script src` と `<link rel="stylesheet"` が消える／埋め込んだ JS 中の `</script>` と CSS 中の `</style>` がエスケープされる／外部の `<script src="https://…">`・`<img src>`・`@import`・`url(http…)`・`fetch(`・許可リスト外の `href`・一覧にない URL 文字列がそれぞれ違反になる／許可リストの3つの参照と `serviceWorker.register('sw.js')` は通る／2回ビルドして同じ内容／`sw.js` がなくても成功し、あれば版が置き換わる。アイコン4つが正しい PNG（シグネチャ、寸法 192・512・180・512、8 ビット RGB）。maskable 版は安全領域の外が地色。manifest は `name`「PCIアシスタント」、`start_url` と `scope` が `./`、`display: standalone`、`lang: ja`。`serve.js` は `/` と `/index.html` に同じ内容を返し、`.webmanifest` に `application/manifest+json` を付ける。npm の依存なし | `/usr/local/bin/node --test tests/build.test.js` | Fable | high |
@@ -876,3 +876,15 @@ DOM がないので、文字列と正規表現、および簡単なタグの対�
   2. 面積平均で 192・512・180 px に縮める。
   3. maskable 版（512 px）は、絵と文字の最も遠い点（中心から幅の 53.1%）が安全領域（半径 40%）に収まるよう 0.72 倍に縮め、まわりは背景を延ばす。
   4. PNG は行ごとにフィルタを選んで圧縮する（4枚で約 350 KB）。
+
+## 16. 一次資料との照合による臨床内容の訂正（2026-12-04）
+
+別アプリ「ステント先生ver.2」の裏取り（`../ステント先生ver.2/docs/clinical-review.md`）で添付文書・論文の原文を読み直し、`docs/research/` の2本を直した（2026-12-03）。その結果を臨床仕様とアプリに入れた。臨床の規則・文言の正は `docs/clinical-spec.md`（冒頭の訂正の一覧、3.2、4章、7.5、12.4、13章、13.0）。計算の規則（丸め・判定）は変えていない。
+
+| 区分 | 変更 |
+|---|---|
+| データ（data.js） | Resolute Onyx の拡張限界を全径 `null` から添文の表4「拡張限度」の値に（2.25・2.50 → 3.50、2.75・3.00 → 4.00、3.50・4.00 → 5.00）。出典の表記を「表1・表4」、確度の注記「サイズ」を削除。`NC_SOURCE` を NC イマージの添文から NC TREK NEO（径の列は国内製品ページのコンプライアンスチャート、使用目的は添文 381005_22300BZX00272000_B_01_02）に。NC バルーン径のリストの値は同じ |
+| 知識画面（knowledge.js） | 12.4 に、平均内腔径がステント径と等しいときの扱い（EAPCI 2018 は切り上げ幅 0 mm を含み、本アプリもその径。ILUMIEN IV の試験計画書は一つ大きい径）を追加。方法の並びに EAPCI 2018 の図にある「参照部の平均 mid-wall」を入れ、本文と図で mid-wall の指すものが違うことを添えた。出典 [S33]（ILUMIEN IV の試験計画書）を `SOURCES` に追加（21 件） |
+| 画面に出る変化 | Onyx を選ぶと、情報 I3（拡張限界は添付文書で確認）の代わりに、近位部の照合値が拡張限界を超えたとき注意 W6 が出る。製品別の候補の表で Onyx の拡張限界が数値になり、照合が「不明」でなくなる。NC バルーン径のリストの出典名と URL が変わる。知識画面 12.4 と出典一覧（S33）が変わる |
+| 理由 | Onyx: 添付文書の第5版に表4があり、国内製品ページの MSID とも一致した。NC: NC イマージは使用目的でステント留置時の後拡張を 2.0〜5.0 mm 径のモデルに限るため、5.50・6.00 mm を含むリストの出典として合わない。NC TREK NEO は同じ13径で、使用目的に径の制限がない |
+| テスト | data.test.js（Onyx の拡張限界、NC の出典と径の列、出典 URL の数え方）、calc.test.js（Onyx の W6、I3 は汎用とカスタムの未入力だけ、製品別の行）、knowledge.test.js（S33 を含む 21 件） |

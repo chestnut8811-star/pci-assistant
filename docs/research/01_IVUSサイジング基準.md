@@ -6,9 +6,15 @@
   - **中** = 二次資料でしか確認できていない（二次情報）。または一次資料だが、OCT 試験や LM・分岐部など別の文脈の規則。
   - **低** = 裏付けが足りない（要確認）。
 - 出典は末尾の「出典一覧」の [S番号] を参照（著者・誌名・年・URL）。各項目には該当箇所（Box・表・節）を併記した。引用は原文のまま、25語以内。
+- 2026-12-03 追記: 別アプリ「ステント先生ver.2」の裏取り（`../ステント先生ver.2/docs/clinical-review.md`）で原文を読み直し、次の点を足した（各所に「2026-12-03」と書いた）。
+  - ILUMIEN III の径の決め方（1-1。本文を確認）
+  - ILUMIEN IV の試験計画書の丸め方（1-1・1-2。[S33] を追加）
+  - EAPCI 2018 の Figure 3 にある参照部の mid-wall（1-3）
+  - CVIT ACS 2026 の圧着不良の後半（5-4・8・9）
+  - 2026-12-04: ILUMIEN IV の試験計画書の丸め方（[S33]）と EAPCI 2018 の Figure 3 の並びを、アプリの臨床仕様（`docs/clinical-spec.md` 3.2・12.4・13章）と知識画面に入れた。ILUMIEN III と CVIT ACS 2026 の圧着不良の後半はアプリで使っていないので、仕様は変えていない。
 
 ## 0. 結論
-1. ステント径: 遠位参照部の平均 EEM 径を「使えるステント径へ切り下げ（通常 0.25 mm 刻み）」、EEM が見えなければ平均内腔径を「次のステント径へ切り上げ（0〜0.25 mm）」。EAPCI 2018 と ILUMIEN IV（OCT）で一致する。近位側は NC バルーンの後拡張と POT で合わせる。
+1. ステント径: 遠位参照部の平均 EEM 径を「使えるステント径へ切り下げ（通常 0.25 mm 刻み）」、EEM が見えなければ平均内腔径を「次のステント径へ切り上げ（0〜0.25 mm）」。EAPCI 2018 と ILUMIEN IV（OCT）で一致する（ただし、内腔径がステント径と等しいときの扱いだけ違う。1-2）。近位側は NC バルーンの後拡張と POT で合わせる。
 2. 留置後: 「MSA/平均参照内腔面積 > 80%、非LM の MSA > 5.5 mm²（IVUS）」が EAPCI 2018・CVIT ACS 2026・RENOVATE で共通。試験ごとに 90%、遠位参照の 100%、> 5.0 mm² などの別基準がある。
 3. CVIT の IVUS 文書（2019→2021→2023→2025年版）は計測の定義を標準化した文書で、径の決め方は書かれていない。2025〜2026年の新しい資料は CVIT 2025 IVUS、EAPCI/EBC 左主幹部コンセンサス（EHJ 2026）、CVIT ACS 2026、IVUS-CHIP・OPTIMAL（NEJM 2026、有意差なし）、DKCRUSH VIII（JACC 2026、IVUS ガイド有効）。
 
@@ -22,6 +28,15 @@
   - 出典: [S4] 本文「Stent diameter」 / 引用: "derived from two orthogonal measurements, or only from one measurement in case the visibility of the EEM is limited to approximately 180°" / 確度: 高
 - **ILUMIEN IV（OCT）も同じ規則: 遠位参照の平均 EEL 径を、入手可能なステント径へ切り下げる**
   - 出典: [S6] OCT-guided PCI の節、[S7] Methods / 引用: "the distal reference EEL diameter will be rounded down to the nearest available stent size (usually in 0.25 mm increments)" / 確度: 高（OCT 試験。IVUS に使うのは外挿）
+  - 試験計画書の補足（2026-12-03 追記）: 平均 EEL 径が既存のステント径と等しければ、その径を使う（切り下げない）。例として、平均 3.15 mm なら 3.0 mm
+    - 出典: [S33] 6.5.3.4 / 引用: "No rounding down is required." / 確度: 高（OCT 試験）
+- **ILUMIEN III（OCT 群）: 近位・遠位参照の平均 EEL 径の小さい方を、0.25 mm 刻みへ切り下げる**（2026-12-03 追記。本文で確認）
+  - 参照部の EEL が 180° を超えて見えることを、EEL で径を決める条件とした。
+  - EEL が見えなければ、近位・遠位参照の内腔径を使う（丸め方は付録にあり、未確認）。
+  - 長さは遠位〜近位の参照部間の距離。
+  - IVUS 群は、施設の通常の方法で行った（規則は OCT 群だけ）。
+  - 出典: [S32] Procedures / 引用: "the smaller of these diameters rounded down to the nearest 0·25 mm" / 確度: 高（OCT 群の規則）
+  - 出典: [S32] Results / 引用: "the threshold required to make external elastic lamina-based stent sizing decisions"（180° 超の可視性について） / 確度: 高
 - **変法①: EEM 径から「少なくとも 0.5 mm」切り下げる**（IVUS-XPL・ULTIMATE の研究者による論文が、慣行として記述。Maehara 2017 を引用しているが原典は未確認）
   - 出典: [S15] Discussion / 引用: "external elastic lamina diameters of proximal reference, distal reference, or lesion, usually rounded down by (at least) 0.5 mm" / 確度: 中
 - **変法②（ULTIMATE）: 遠位参照の EEM 径 × 0.8、または遠位参照の内腔径に 1:1**
@@ -40,6 +55,9 @@
   - 出典: [S4] Box 3 / 引用: "the mean distal lumen diameter with up rounding stent (0-0.25 mm) may be used (e.g. 3.76 → 4.0 mm)" / 確度: 高
 - **ILUMIEN IV（OCT）: EEL が見えないときは、遠位参照の平均内腔径を次のステント径へ切り上げる**
   - 出典: [S6] / 引用: "the stent diameter is chosen using the mean lumen diameter at the distal reference rounded up to the next stent size" / 確度: 高（OCT）
+  - 試験計画書の補足（2026-12-03 追記）: 平均内腔径が既存のステント径と等しくても、一つ大きい径にする（常に切り上げ）
+    - 出典: [S33] 6.5.3.4 / 引用: "Rounding up is always required." / 確度: 高（OCT 試験）
+  - 注: EAPCI 2018 の「0〜0.25 mm 切り上げ」は、等しいとき（0 mm）にその径のままでよい。2つの資料の規則が違うのは、内腔径がステント径と等しいときだけ。
 - **ULTIMATE: 遠位参照の内腔径に 1:1**（1-1 の変法②と同じ表） / 確度: 中
 - **一般的な記述: 参照部の内腔径から、次のステント径へ切り上げることが多い**
   - 出典: [S15] / 引用: "reference lumen diameters often rounded up to the next stent size" / 確度: 中
@@ -52,7 +70,18 @@
 - **EAPCI が示す方法の序列**: 最も保守的なのは最小の参照内腔。そこから、平均参照内腔 → 最大参照内腔 → 最小の参照 EEM と大きくなり、最も積極的なのは（IVUS のみ）MLA 部位の media-to-media（mid-wall）
   - 出典: [S4]「Stent diameter」・Figure 3 / 引用: "More conservative approaches advocate a stent diameter based on the smallest reference lumen dimensions." / 確度: 高
   - 引用: "more aggressive approaches by IVUS (not applicable to OCT) are based on a media-to-media (or mid-wall approach) at the site of the minimal lumen diameter" / 確度: 高
-- **mid-wall の計算式（例: (内腔径 + EEM 径)/2）を明記した一次資料は見つからなかった** / 確度: 低（要確認）。EAPCI は "media-to-media (or mid-wall approach)" と並べて書いており、用語の定義が資料ごとに揃っていない。
+- **EAPCI 2018 の Figure 3（IVUS の表）は、参照部の mid-wall も方法の一つとして載せている**（2026-12-03 追記。図を目視で確認）
+  - 保守的な順に並べると、次のとおり（括弧内は図の例の径）。
+    1. 最小の参照内腔（3.4 mm）
+    2. 平均参照内腔（3.4）
+    3. 最大参照内腔（3.5）
+    4. 参照部の平均 mid-wall（"Mean mid-wall reference"、3.8）
+    5. 最小の参照 EEL（4.0）
+    6. 病変部の EEL 間（"EEL-to-EEL (lesion)"、4.1）
+  - 本文の「MLA 部位の media-to-media（mid-wall）」は、図の「EEL-to-EEL (lesion)」にあたる。
+  - 参照部の mid-wall の式は、図にも本文にもない。
+  - 出典: [S4] Figure 3 / 確度: 高（図の表）
+- **mid-wall の計算式（例: (内腔径 + EEM 径)/2）を明記した一次資料は見つからなかった** / 確度: 低（要確認）。EAPCI は "media-to-media (or mid-wall approach)" と並べて書いており、用語の定義が資料ごとに揃っていない。同じ EAPCI 2018 の中でも、本文（MLA 部位）と Figure 3（参照部の平均）で mid-wall の使い方が違う（2026-12-03 追記）。
 - **PRAVIO（AVIO の前段研究）**: 後拡張バルーンの径を、ステント内の複数部位の media-to-media 径から決める（4章を参照）
 
 ### 1-4. どの参照部を使うか・テーパーのある血管
@@ -221,6 +250,7 @@
 - **EAPCI 2018（OCT 由来。前向きの検証が必要と明記）**: [S4] Box 4 "Acute malapposition of <0.4 mm with longitudinal extension <1 mm … should not be corrected" / 確度: 高
 - **2026 LM コンセンサス**: [S5] "minor malapposed segments need not be corrected (<400 μm) but larger segments of malapposition (>400 μm with longitudinal extent >1 mm) should be corrected" / 確度: 高
 - **CVIT ACS 2026**: [S22] "Acute incomplete stent apposition with a distance of ≤ 250 micron is likely to be resolved at follow-up." / 確度: 高
+  - 同じ箇所の続き（2026-12-03 追記）: 距離が 250 μm を超えるときは、追加の後拡張を考慮する。[S22] "Additional post-dilatation is considered when malapposition distance is > 250 micron" / 確度: 高（ACS の文脈）
 - **RENOVATE の major 圧着不良**: 距離 0.4 mm 以上かつ長さ 1 mm 超（[S13]） / 確度: 高
 - **IVUS は OCT より圧着不良を見つけにくい**: [S4] "Malapposition can be more reliably detected by OCT compared with IVUS" / 確度: 高
 
@@ -272,7 +302,7 @@
 ## 8. 2025〜2026年の新しい資料・試験
 - **CVIT 2025 IVUS [S1]**: 2023年版から増えたのは臨床エビデンスの節。参照部と拡張不良の定義文は 2021/2023/2025年版で同じであることを確認した。
 - **EAPCI/EBC 左主幹部コンセンサス（EHJ 2026、オンライン公開 2026-05-15）[S5]**: ランディング PB < 50%、前拡張は 0.5 mm 小さく、相対拡張 80〜90%、5-6-7-8 への疑問、解離と圧着不良の閾値を示した。
-- **CVIT ACS 2026 [S22]**: 拡張 > 80%、MSA > 5.5 mm²（IVUS）、圧着不良 ≤ 250 μm は自然に解消する見込み。
+- **CVIT ACS 2026 [S22]**: 拡張 > 80%、MSA > 5.5 mm²（IVUS）、圧着不良 ≤ 250 μm は自然に解消する見込みで、> 250 μm なら追加の後拡張を考慮（後半は 2026-12-03 追記）。
 - **IVUS-CHIP（NEJM 2026、複雑で高リスクの PCI、2,020例）[S28]**: TVF は 13.9% 対 11.1%、HR 1.25（0.97–1.60）、P = 0.08。有意差なし。
 - **OPTIMAL（NEJM 2026、非保護 LM、806例）[S29]**: 33.7% 対 30.9%、HR 1.11（0.87–1.42）、P = 0.40。有意差なし。IVUS 群で、留置後の IVUS を受けて最適化を追加したのは 29.3%（[S5]）。
 - **DKCRUSH VIII（JACC 2026、複雑な分岐部）[S30]**: 1年 TVF は 6.1% 対 14.7%、HR 0.40（0.23–0.71）、P = 0.002。IVUS ガイドが有効（数値は学会報道による。確度: 中）。
@@ -288,7 +318,7 @@
 | 非LM の絶対 MSA | > 5.5 mm²（EAPCI、RENOVATE、CVIT ACS 2026） | > 5.0 mm²（ULTIMATE、IVUS-ACS、DKCRUSH VIII の側枝・遠位 MV）、> 6.0 mm²（DKCRUSH VIII の近位 MV） | CVIT 2025 は「5.0 または 5.5」と併記 |
 | ランディング PB | < 50%（EAPCI、LM 2026、ULTIMATE、Morino） | < 55%（IVUS-ACS、DKCRUSH VIII、Kang 2013）／< 40%（LM の一部プロトコル） | 最新の 2026 LM コンセンサスは < 50% |
 | エッジ解離 | > 60°・> 2 mm（EAPCI のリスク因子） | ≥ 60° かつ ≥ 3 mm（ILUMIEN IV）、≥ 60° および/または ≥ 3 mm（ILUMIEN III、RENOVATE）、中膜に及ぶ > 3 mm（ULTIMATE、DKCRUSH VIII）、≤ 60°・≤ 2 mm（OCTIVUS、二次情報） | 2026 LM は > 60°・中膜以深・> 3 mm |
-| 圧着不良 | < 0.4 mm かつ < 1 mm なら是正不要（EAPCI、LM 2026） | ≤ 250 μm は自然に解消する見込み（CVIT ACS 2026） | どちらも OCT 由来の閾値 |
+| 圧着不良 | < 0.4 mm かつ < 1 mm なら是正不要（EAPCI、LM 2026） | ≤ 250 μm は自然に解消する見込み、> 250 μm なら追加の後拡張を考慮（CVIT ACS 2026） | どちらも OCT 由来の閾値 |
 | LM の MSA | 5.0/6.3/7.2/8.2 mm²（Kang 2011） | > 7/> 8（EAPCI 2018、RENOVATE）、≥ 10/≥ 7/≥ 6（IVUS-ACS、DKCRUSH VIII）、5.7/8.3（2ステント、Kim 2024） | 最新は 2026 LM コンセンサスで、5-6-7-8 に疑問を示した |
 | プルバックの開始位置 | 関心部位から ≥ 10 mm 遠位（CVIT 2025） | 病変から ≥ 20 mm 遠位（EAPCI 2018） | CVIT の方が新しい |
 | EEM を計測してよいか | 石灰化 > 90° なら EEM を計測しない（CVIT、面積の計測） | EEM が約180°見えれば1方向の径で可（EAPCI、径の計測） | 対象が面積と径で異なる |
@@ -348,7 +378,7 @@
   - IVUS-XPL（JAMA）
   - RENOVATE（NEJM のプロトコル。80% か 90% か）
   - OCTIVUS（Circulation）: IVUS/OCT 共通アルゴリズムの詳細
-  - ILUMIEN III（Lancet）: 径の決め方の原文
+  - ILUMIEN III（Lancet）の付録: 内腔で決めるときの丸め方（径の決め方の本文は 2026-12-03 に確認。1-1）
   - IVUS-ACS（Lancet）: LM 基準の原文
   - OCTOBER のプロトコル（Am Heart J 2018）
   - ESC 2024 CCS と 2025 ACC/AHA ACS の推奨文言・LoE の原文
@@ -362,8 +392,8 @@
 - **EBC の POT 径**: 近位 MV 径を EEM・内腔・QCA のどれで測るかが書かれていない。
 
 ## 12. 調べた範囲（見つからなかったものを含む）
-- **全文を読めた資料**: CVIT 2021/2023/2025 IVUS、CVIT ACS 2026、EAPCI 2018（EuroIntervention 版）、EAPCI/EBC LM 2026、ILUMIEN IV デザイン論文、ILUMIEN IV の EHJ 論文（2024・2025）、EBC 第15回・第16回、ULTIMATE 3年報告、OPTIVUS、RENOVATE 副次解析（JAMA Netw Open）、JAHA 2022、JACC Asia 2024 総説、JCS/JSCVS 2018（英語版）、JCS 2022 フォーカスアップデート。
-- **抄録だけ読めた資料**: ULTIMATE 1年報告、IVUS-XPL、ILUMIEN III、Kang 2011/2013、Morino 2010、Hong 2006、PRAVIO、AVIO、MUSIC、RENOVATE、OCTIVUS とそのデザイン論文、IVUS-ACS とそのデザイン論文、IVUS-CHIP、OPTIMAL、ACC 2001。DKCRUSH VIII は書誌情報まで。
+- **全文を読めた資料**: CVIT 2021/2023/2025 IVUS、CVIT ACS 2026、EAPCI 2018（EuroIntervention 版）、EAPCI/EBC LM 2026、ILUMIEN IV デザイン論文、ILUMIEN IV の EHJ 論文（2024・2025）、EBC 第15回・第16回、ULTIMATE 3年報告、OPTIVUS、RENOVATE 副次解析（JAMA Netw Open）、JAHA 2022、JACC Asia 2024 総説、JCS/JSCVS 2018（英語版）、JCS 2022 フォーカスアップデート。2026-12-03 に ILUMIEN III（Lancet の本文）と ILUMIEN IV の試験計画書 [S33] を追加。
+- **抄録だけ読めた資料**: ULTIMATE 1年報告、IVUS-XPL、Kang 2011/2013、Morino 2010、Hong 2006、PRAVIO、AVIO、MUSIC、RENOVATE、OCTIVUS とそのデザイン論文、IVUS-ACS とそのデザイン論文、IVUS-CHIP、OPTIMAL、ACC 2001。DKCRUSH VIII は書誌情報まで。
 - **試験登録で確認**: ClinicalTrials.gov（ULTIMATE、IVUS-XPL、RENOVATE、OCTIVUS、ILUMIEN III/IV、OCTOBER、IVUS-ACS、DKCRUSH VIII）。プロトコル上の基準が書かれていたのは IVUS-ACS だけだった。
 - **一次資料ではないもの**: 学会報道・教育記事（PCRonline の ESC 2024 と DKCRUSH VIII、ACC Journal Scan、SCAI QI Tip）。
 
@@ -399,4 +429,5 @@
 - [S29] Testa L, et al. IVUS-Guided versus Angiography-Guided PCI in Unprotected Left Main Coronary Disease（OPTIMAL）. N Engl J Med. 2026;394:2189–2199. https://pubmed.ncbi.nlm.nih.gov/41911017/
 - [S30] Gao X, Kan J, et al. DKCRUSH VIII. J Am Coll Cardiol. 2026;87:2080–2095. https://pubmed.ncbi.nlm.nih.gov/41914946/ ／ PCR の報道: https://www.pcronline.com/News/Congress-coverages/ACC/2026/IVUS-vs-angiography-guidance-in-complex-bifurcation-PCI
 - [S31] Mintz GS, Nissen SE, Anderson WD, et al. ACC Clinical Expert Consensus Document on Standards for Acquisition, Measurement and Reporting of IVUS Studies. J Am Coll Cardiol. 2001;37:1478–1492. https://pubmed.ncbi.nlm.nih.gov/11300468/ （本文は入手できず）
-- [S32] Ali ZA, et al. ILUMIEN III: OPTIMIZE PCI. Lancet. 2016;388:2618–2628. https://pubmed.ncbi.nlm.nih.gov/27806900/ （抄録のみ）
+- [S32] Ali ZA, et al. ILUMIEN III: OPTIMIZE PCI. Lancet. 2016;388:2618–2628. https://pubmed.ncbi.nlm.nih.gov/27806900/ （2026-12-03 に本文の Procedures・Results を確認。付録は未確認）
+- [S33] ILUMIEN IV: OPTIMAL PCI. Clinical Investigation Plan（2022-10-06）6.5.3.4〜6.5.3.5. https://cdn.clinicaltrials.gov/large-docs/77/NCT03507777/Prot_000.pdf （2026-12-03 追記）
